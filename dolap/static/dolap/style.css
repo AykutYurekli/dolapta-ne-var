@@ -57,3 +57,49 @@ h1 {
 .mesaj.success { background: #c8e6c9; }
 .mesaj.error { background: #ffcdd2; }
 .mesaj.warning { background: #fff3cd; }
+
+/* Tablo */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #e8f5e9;
+}
+
+/* Düğmeler */
+.dugme {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #2e7d32;
+    color: white;
+    font-size: 20px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dugme.kucuk { padding: 6px 14px; font-size: 18px; }
+.dugme.kirmizi { background: #c62828; }
+.dugme.gri { background: #757575; }
+
+/* Form */
+input, select {
+    font-size: 20px;
+    padding: 8px;
+}
+
+.errorlist {
+    color: #c62828;
+    list-style: none;
+    padding: 0;
+}

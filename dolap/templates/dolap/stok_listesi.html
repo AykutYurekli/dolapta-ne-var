@@ -1,0 +1,30 @@
+{% extends 'dolap/base.html' %}
+
+{% block icerik %}
+<h1>Stok</h1>
+<p><a class="dugme" href="{% url 'stok_ekle' %}">+ Malzeme ekle</a></p>
+
+{% if satirlar %}
+<table>
+    <tr>
+        <th>Malzeme</th>
+        <th>Miktar</th>
+        <th>Birim</th>
+        <th></th>
+    </tr>
+    {% for satir in satirlar %}
+    <tr>
+        <td>{{ satir.kalem.malzeme.ad }}</td>
+        <td>{{ satir.miktar }}</td>
+        <td>{{ satir.kalem.birim }}</td>
+        <td>
+            <a class="dugme kucuk" href="{% url 'stok_duzenle' satir.kalem.pk %}">Düzenle</a>
+            <a class="dugme kucuk kirmizi" href="{% url 'stok_sil' satir.kalem.pk %}">Sil</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Stok boş. Yukarıdaki düğmeyle malzeme ekleyebilirsin.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,168 @@
+[
+  {
+    "model": "dolap.malzeme",
+    "pk": 1,
+    "fields": {
+      "ad": "soğan",
+      "varsayilan_birim": "adet",
+      "adet_gram": 110,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 2,
+    "fields": {
+      "ad": "domates",
+      "varsayilan_birim": "adet",
+      "adet_gram": 120,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 3,
+    "fields": {
+      "ad": "yumurta",
+      "varsayilan_birim": "adet",
+      "adet_gram": 50,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 4,
+    "fields": {
+      "ad": "biber",
+      "varsayilan_birim": "adet",
+      "adet_gram": 30,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 5,
+    "fields": {
+      "ad": "patates",
+      "varsayilan_birim": "adet",
+      "adet_gram": 170,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 6,
+    "fields": {
+      "ad": "salatalık",
+      "varsayilan_birim": "adet",
+      "adet_gram": 200,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 7,
+    "fields": {
+      "ad": "peynir",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 8,
+    "fields": {
+      "ad": "makarna",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 9,
+    "fields": {
+      "ad": "pirinç",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 10,
+    "fields": {
+      "ad": "un",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 11,
+    "fields": {
+      "ad": "süt",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 12,
+    "fields": {
+      "ad": "tereyağı",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 13,
+    "fields": {
+      "ad": "zeytinyağı",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 0
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 1,
+    "fields": {
+      "malzeme": 2,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 2,
+    "fields": {
+      "malzeme": 1,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 3,
+    "fields": {
+      "malzeme": 3,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 4,
+    "fields": {
+      "malzeme": 7,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  }
+]

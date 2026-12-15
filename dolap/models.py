@@ -1,3 +1,41 @@
+# Veri modelleri: Malzeme (ne olduğu) ve StokKalemi (elimizde ne kadar var).
+# Tarif modelleri Faz 3'te eklenecek.
 from django.db import models
 
-# Create your models here.
+BIRIM_SECENEKLERI = [
+    ('adet', 'adet'),
+    ('gram', 'gram'),
+]
+
+
+def ad_duzenle(ad):
+    """Malzeme adını küçük harfe çevirir ve baştaki/sondaki boşlukları siler (Türkçe I/İ'ye dikkat)."""
+    ad = ad.strip()
+    ad = ad.replace('İ', 'i').replace('I', 'ı')
+    return ad.lower()
+
+
+class Malzeme(models.Model):
+    """Bir yiyecek malzemesi: adı, varsayılan birimi, 1 adetin gramı ve 100 g kalorisi."""
+    ad = models.CharField(max_length=100, unique=True)
+    varsayilan_birim = models.CharField(max_length=10, choices=BIRIM_SECENEKLERI, default='adet')
+    adet_gram = models.FloatField(default=0)      # 1 adetin ortalama gramı (örn. yumurta 50)
+    kalori_100g = models.FloatField(default=0)    # 100 g başına kcal
+
+    def save(self, *args, **kwargs):
+        """Kaydetmeden önce adı küçük harfe çevirir."""
+        self.ad = ad_duzenle(self.ad)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.ad
+
+
+class StokKalemi(models.Model):
+    """Stoktaki bir malzemenin miktarı. Malzeme başına tek kayıt vardır."""
+    malzeme = models.OneToOneField(Malzeme, on_delete=models.CASCADE)
+    miktar = models.FloatField()
+    birim = models.CharField(max_length=10, choices=BIRIM_SECENEKLERI)
+
+    def __str__(self):
+        return f'{self.malzeme.ad}: {self.miktar} {self.birim}'

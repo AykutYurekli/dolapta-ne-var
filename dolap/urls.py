@@ -5,4 +5,8 @@ from . import views
 
 urlpatterns = [
     path('', views.ana_sayfa, name='ana_sayfa'),
+    path('stok/', views.stok_sayfasi, name='stok_sayfasi'),
+    path('stok/ekle/', views.stok_ekle, name='stok_ekle'),
+    path('stok/<int:pk>/duzenle/', views.stok_duzenle, name='stok_duzenle'),
+    path('stok/<int:pk>/sil/', views.stok_sil, name='stok_sil'),
 ]
