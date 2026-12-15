@@ -1,0 +1,59 @@
+/* Dolapta Ne Var? — sade ve büyük yazılı stil (sunumda projeksiyonda okunacak) */
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 22px;
+    background: #faf6ef;
+    color: #2b2b2b;
+}
+
+.menu {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 32px;
+    background: #2e7d32;
+}
+
+.menu a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.menu a:hover {
+    text-decoration: underline;
+}
+
+.menu .logo {
+    margin-right: auto;
+    font-size: 28px;
+}
+
+.icerik {
+    max-width: 960px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+h1 {
+    font-size: 44px;
+    color: #2e7d32;
+}
+
+.giris {
+    line-height: 1.5;
+}
+
+.mesaj {
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    background: #e3f2fd;
+}
+
+.mesaj.success { background: #c8e6c9; }
+.mesaj.error { background: #ffcdd2; }
+.mesaj.warning { background: #fff3cd; }

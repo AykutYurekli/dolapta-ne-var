@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block baslik %}Dolapta Ne Var?{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'dolap/style.css' %}">
+</head>
+<body>
+    <nav class="menu">
+        <a class="logo" href="{% url 'ana_sayfa' %}">Dolapta Ne Var?</a>
+        <a href="#">Stok</a>
+        <a href="#">Fotoğraftan Ekle</a>
+        <a href="#">Tarifler</a>
+    </nav>
+
+    <main class="icerik">
+        {% if messages %}
+            {% for mesaj in messages %}
+                <div class="mesaj {{ mesaj.tags }}">{{ mesaj }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block icerik %}{% endblock %}
+    </main>
+</body>
+</html>
