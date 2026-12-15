@@ -1,0 +1,40 @@
+{% extends 'dolap/base.html' %}
+
+{% block icerik %}
+<h1>{{ tarif.ad }}</h1>
+<p>{{ tarif.aciklama }}</p>
+{% if hata %}
+<p class="oneri yok">Gramaj bilinmiyor: {{ hata }}</p>
+{% else %}
+<p class="oneri {% if yapilabilir %}var{% else %}yok{% endif %}">{{ oneri }}</p>
+{% endif %}
+
+<h2>Malzemeler</h2>
+<table>
+    <tr>
+        <th>Malzeme</th>
+        <th>Gereken</th>
+        <th>Stokta</th>
+    </tr>
+    {% for satir in satirlar %}
+    <tr>
+        <td>{{ satir.ad }}</td>
+        <td>{{ satir.miktar }}</td>
+        <td>
+            {% if hata %}
+                —
+            {% elif satir.var %}
+                <span class="var">✓ var</span>
+            {% else %}
+                <span class="yok">✗ {{ satir.eksik }} eksik</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Yapılışı</h2>
+<p class="yapilis">{{ tarif.yapilis }}</p>
+
+<p><a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a></p>
+{% endblock %}

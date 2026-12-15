@@ -9,4 +9,6 @@ urlpatterns = [
     path('stok/ekle/', views.stok_ekle, name='stok_ekle'),
     path('stok/<int:pk>/duzenle/', views.stok_duzenle, name='stok_duzenle'),
     path('stok/<int:pk>/sil/', views.stok_sil, name='stok_sil'),
+    path('tarifler/', views.tarifler_sayfasi, name='tarifler_sayfasi'),
+    path('tarifler/<int:pk>/', views.tarif_detay, name='tarif_detay'),
 ]

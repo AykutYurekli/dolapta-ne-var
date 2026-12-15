@@ -164,5 +164,295 @@
       "miktar": 200,
       "birim": "gram"
     }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 5,
+    "fields": {
+      "malzeme": 4,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 6,
+    "fields": {
+      "malzeme": 13,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 7,
+    "fields": {
+      "malzeme": 12,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.stokkalemi",
+    "pk": 8,
+    "fields": {
+      "malzeme": 8,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 1,
+    "fields": {
+      "ad": "Menemen",
+      "aciklama": "Domatesli, biberli klasik yumurta yemeği.",
+      "yapilis": "1. Soğanı ve biberi doğra, zeytinyağında 3-4 dakika kavur.\n2. Doğranmış domatesleri ekle, suyunu çekene kadar pişir.\n3. Yumurtaları kır, hafifçe karıştırıp 2-3 dakika pişir.\n4. Sıcak servis et."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 1,
+    "fields": {
+      "tarif": 1,
+      "malzeme": 3,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 2,
+    "fields": {
+      "tarif": 1,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 3,
+    "fields": {
+      "tarif": 1,
+      "malzeme": 4,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 4,
+    "fields": {
+      "tarif": 1,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 5,
+    "fields": {
+      "tarif": 1,
+      "malzeme": 13,
+      "miktar": 10,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 2,
+    "fields": {
+      "ad": "Omlet",
+      "aciklama": "Peynirli, tereyağında pişen hızlı kahvaltılık.",
+      "yapilis": "1. Yumurtaları bir kapta çırp.\n2. Tereyağını tavada erit, yumurtaları dök.\n3. Peyniri üzerine ufala, kenarları pişince ikiye katla.\n4. 1 dakika daha pişirip servis et."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 6,
+    "fields": {
+      "tarif": 2,
+      "malzeme": 3,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 7,
+    "fields": {
+      "tarif": 2,
+      "malzeme": 7,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 8,
+    "fields": {
+      "tarif": 2,
+      "malzeme": 12,
+      "miktar": 10,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 3,
+    "fields": {
+      "ad": "Çoban Salata",
+      "aciklama": "Taze sebzelerle ferah bir salata.",
+      "yapilis": "1. Domates, salatalık, soğan ve biberi küçük küpler halinde doğra.\n2. Hepsini bir kapta karıştır.\n3. Zeytinyağı ve tuz ekleyip servis et."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 9,
+    "fields": {
+      "tarif": 3,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 10,
+    "fields": {
+      "tarif": 3,
+      "malzeme": 6,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 11,
+    "fields": {
+      "tarif": 3,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 12,
+    "fields": {
+      "tarif": 3,
+      "malzeme": 4,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 13,
+    "fields": {
+      "tarif": 3,
+      "malzeme": 13,
+      "miktar": 15,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 4,
+    "fields": {
+      "ad": "Peynirli Makarna",
+      "aciklama": "Tereyağlı, peynirli pratik makarna.",
+      "yapilis": "1. Makarnayı tuzlu kaynar suda paketteki süre kadar haşla, süz.\n2. Tereyağını sıcak makarnaya ekleyip karıştır.\n3. Peyniri ufalayıp üzerine serp, sıcak servis et."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 14,
+    "fields": {
+      "tarif": 4,
+      "malzeme": 8,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 15,
+    "fields": {
+      "tarif": 4,
+      "malzeme": 7,
+      "miktar": 80,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 16,
+    "fields": {
+      "tarif": 4,
+      "malzeme": 12,
+      "miktar": 15,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 5,
+    "fields": {
+      "ad": "Fırın Patates",
+      "aciklama": "Zeytinyağlı, çıtır fırın patatesi.",
+      "yapilis": "1. Fırını 200 °C'ye ısıt.\n2. Patatesleri kabuklu olarak dilimle.\n3. Zeytinyağı ve tuzla harmanla, tepsiye diz.\n4. 35-40 dakika kızarana kadar pişir."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 17,
+    "fields": {
+      "tarif": 5,
+      "malzeme": 5,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 18,
+    "fields": {
+      "tarif": 5,
+      "malzeme": 13,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 6,
+    "fields": {
+      "ad": "Sade Pilav",
+      "aciklama": "Tane tane tereyağlı pirinç pilavı.",
+      "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Tereyağını erit, pirinci 3-4 dakika kavur.\n3. 1,5 su bardağı sıcak su ve tuz ekle.\n4. Kısık ateşte suyunu çekene kadar pişir, 10 dakika demlendir."
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 19,
+    "fields": {
+      "tarif": 6,
+      "malzeme": 9,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 20,
+    "fields": {
+      "tarif": 6,
+      "malzeme": 12,
+      "miktar": 20,
+      "birim": "gram"
+    }
   }
 ]

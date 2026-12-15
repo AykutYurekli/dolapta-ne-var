@@ -108,3 +108,37 @@ input, select {
     font-weight: bold;
     background: #e8f5e9;
 }
+
+/* Tarif kartları */
+.kartlar {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.kart {
+    display: block;
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    border-left: 10px solid #f9a825;
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.kart:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+.kart h3 { margin-top: 0; }
+.kart.yesil { background: #e8f5e9; border-left-color: #2e7d32; }
+.kart ul { padding-left: 22px; color: #c62828; }
+
+.oneri { font-weight: bold; }
+
+/* Tarif detayında var / eksik işareti */
+.var { color: #2e7d32; font-weight: bold; }
+.yok { color: #c62828; font-weight: bold; }
+
+.yapilis { white-space: pre-line; line-height: 1.6; }
+
+.kart.gri { background: #eeeeee; border-left-color: #757575; }

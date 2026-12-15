@@ -1,0 +1,43 @@
+{% extends 'dolap/base.html' %}
+
+{% block icerik %}
+<h1>Tarifler</h1>
+
+<h2>Şimdi yapabileceklerin</h2>
+{% if yapilabilenler %}
+<div class="kartlar">
+    {% for kart in yapilabilenler %}
+    <a class="kart yesil" href="{% url 'tarif_detay' kart.tarif.pk %}">
+        <h3>{{ kart.tarif.ad }}</h3>
+        <p>{{ kart.tarif.aciklama }}</p>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p>Stoktaki malzemelerle şu an tam yapılabilen bir tarif yok.</p>
+{% endif %}
+
+<h2>Biraz alışverişle yapabileceklerin</h2>
+{% if alisverisle %}
+<div class="kartlar">
+    {% for kart in alisverisle %}
+    <a class="kart{% if kart.hata %} gri{% endif %}" href="{% url 'tarif_detay' kart.tarif.pk %}">
+        <h3>{{ kart.tarif.ad }}</h3>
+        {% if kart.hata %}
+        <p class="oneri yok">Gramaj bilinmiyor</p>
+        <p>{{ kart.hata }}</p>
+        {% else %}
+        <p class="oneri">{{ kart.oneri }}</p>
+        {% endif %}
+        <ul>
+            {% for yazi in kart.eksikler %}
+            <li>{{ yazi }}</li>
+            {% endfor %}
+        </ul>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<p>Eksik malzemesi olan tarif yok.</p>
+{% endif %}
+{% endblock %}

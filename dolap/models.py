@@ -53,3 +53,24 @@ class StokKalemi(models.Model):
 
     def __str__(self):
         return f'{self.malzeme.ad}: {self.miktar} {self.birim}'
+
+
+class Tarif(models.Model):
+    """Bir yemek tarifi: adı, kısa açıklaması ve yapılışı."""
+    ad = models.CharField(max_length=100, unique=True)
+    aciklama = models.CharField(max_length=200, blank=True)
+    yapilis = models.TextField()
+
+    def __str__(self):
+        return self.ad
+
+
+class TarifMalzemesi(models.Model):
+    """Bir tarifte kullanılan malzeme ve miktarı (örn. Menemen: 2 adet yumurta)."""
+    tarif = models.ForeignKey(Tarif, on_delete=models.CASCADE, related_name='malzemeler')
+    malzeme = models.ForeignKey(Malzeme, on_delete=models.CASCADE)
+    miktar = models.FloatField()
+    birim = models.CharField(max_length=10, choices=BIRIM_SECENEKLERI)
+
+    def __str__(self):
+        return f'{self.tarif.ad}: {self.miktar} {self.birim} {self.malzeme.ad}'

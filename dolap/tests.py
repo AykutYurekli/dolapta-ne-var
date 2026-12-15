@@ -173,3 +173,154 @@ class AdGorunumuTesti(TestCase):
         stok.stoga_ekle('domates', 1, 'adet')
         self.assertContains(self.client.get(reverse('stok_sayfasi')), 'Domates')
         self.assertEqual(Malzeme.objects.get().ad, 'domates')
+
+
+# ---------- Faz 3: tarif önerisi ----------
+from .models import Tarif, TarifMalzemesi
+from .moduller import tarif_eslestirme
+
+
+class TarifEslestirmeTesti(TestCase):
+    def setUp(self):
+        self.yumurta = Malzeme.objects.create(ad='yumurta', adet_gram=50)
+        self.domates = Malzeme.objects.create(ad='domates', adet_gram=120)
+        self.peynir = Malzeme.objects.create(ad='peynir', varsayilan_birim='gram')
+
+        self.menemen = Tarif.objects.create(ad='Menemen', yapilis='...')
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=self.yumurta, miktar=2, birim='adet')
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=self.domates, miktar=2, birim='adet')
+
+        self.omlet = Tarif.objects.create(ad='Omlet', yapilis='...')
+        TarifMalzemesi.objects.create(tarif=self.omlet, malzeme=self.yumurta, miktar=3, birim='adet')
+        TarifMalzemesi.objects.create(tarif=self.omlet, malzeme=self.peynir, miktar=50, birim='gram')
+
+    def test_tum_malzeme_varken_yapilabilir(self):
+        stok.stoga_ekle('yumurta', 2, 'adet')
+        stok.stoga_ekle('domates', 3, 'adet')
+        self.assertEqual(tarif_eslestirme.eksikleri_bul(self.menemen, stok.stok_sozlugu()), [])
+
+    def test_adet_eksik_miktari(self):
+        stok.stoga_ekle('yumurta', 1, 'adet')
+        stok.stoga_ekle('domates', 2, 'adet')
+        eksikler = tarif_eslestirme.eksikleri_bul(self.menemen, stok.stok_sozlugu())
+        self.assertEqual(len(eksikler), 1)
+        self.assertEqual(eksikler[0]['ad'], 'yumurta')
+        self.assertEqual(eksikler[0]['eksik'], 1)
+        self.assertEqual(eksikler[0]['stokta'], 1)
+        self.assertEqual(eksikler[0]['gereken'], 2)
+        self.assertEqual(eksikler[0]['birim'], 'adet')
+
+    def test_stokta_hic_yoksa_tamami_eksik(self):
+        stok.stoga_ekle('domates', 2, 'adet')
+        eksikler = tarif_eslestirme.eksikleri_bul(self.menemen, stok.stok_sozlugu())
+        self.assertEqual(eksikler[0]['eksik'], 2)
+        self.assertEqual(eksikler[0]['stokta'], 0)
+
+    def test_gram_eksik_miktari(self):
+        stok.stoga_ekle('yumurta', 3, 'adet')
+        stok.stoga_ekle('peynir', 20, 'gram')
+        eksikler = tarif_eslestirme.eksikleri_bul(self.omlet, stok.stok_sozlugu())
+        self.assertEqual(eksikler[0]['ad'], 'peynir')
+        self.assertEqual(eksikler[0]['eksik'], 30)
+        self.assertEqual(eksikler[0]['birim'], 'gram')
+
+    def test_adet_tarif_gram_stok_karsilastirmasi(self):
+        # Stokta 100 g yumurta = 2 adet: Menemen için yeterli
+        StokKalemi.objects.create(malzeme=self.yumurta, miktar=100, birim='gram')
+        stok.stoga_ekle('domates', 2, 'adet')
+        self.assertEqual(tarif_eslestirme.eksikleri_bul(self.menemen, stok.stok_sozlugu()), [])
+
+    def test_kesirli_adet_eksigi_yukari_yuvarlanir(self):
+        # Stokta 40 g yumurta (0.8 adet), gereken 2 adet -> 1.2 adet eksik -> 2 adet
+        StokKalemi.objects.create(malzeme=self.yumurta, miktar=40, birim='gram')
+        stok.stoga_ekle('domates', 2, 'adet')
+        eksikler = tarif_eslestirme.eksikleri_bul(self.menemen, stok.stok_sozlugu())
+        self.assertEqual(eksikler[0]['eksik'], 2)
+
+    def test_siralama_yapilabilenler_once(self):
+        stok.stoga_ekle('yumurta', 3, 'adet')
+        stok.stoga_ekle('peynir', 100, 'gram')
+        # Omlet yapılabilir, Menemen'de domates eksik
+        sonuclar = tarif_eslestirme.tarifleri_sirala([self.menemen, self.omlet], stok.stok_sozlugu())
+        self.assertEqual(sonuclar[0]['tarif'].ad, 'Omlet')
+        self.assertEqual(sonuclar[0]['eksikler'], [])
+        self.assertEqual(sonuclar[1]['tarif'].ad, 'Menemen')
+
+    def test_siralama_eksigi_az_olan_once(self):
+        stok.stoga_ekle('domates', 2, 'adet')
+        # Menemen: 1 eksik (yumurta), Omlet: 2 eksik (yumurta, peynir)
+        sonuclar = tarif_eslestirme.tarifleri_sirala([self.omlet, self.menemen], stok.stok_sozlugu())
+        self.assertEqual([s['tarif'].ad for s in sonuclar], ['Menemen', 'Omlet'])
+
+    def test_oneri_cumlesi_tek_eksik(self):
+        eksikler = [{'ad': 'yumurta', 'eksik': 2, 'birim': 'adet'}]
+        self.assertEqual(tarif_eslestirme.oneri_cumlesi(self.menemen, eksikler),
+                         '2 adet yumurta alırsan Menemen yapabilirsin.')
+
+    def test_oneri_cumlesi_iki_eksik(self):
+        eksikler = [{'ad': 'yumurta', 'eksik': 2, 'birim': 'adet'},
+                    {'ad': 'peynir', 'eksik': 50, 'birim': 'gram'}]
+        self.assertEqual(tarif_eslestirme.oneri_cumlesi(self.omlet, eksikler),
+                         '2 adet yumurta ve 50 g peynir alırsan Omlet yapabilirsin.')
+
+    def test_oneri_cumlesi_uc_eksik(self):
+        eksikler = [{'ad': 'a', 'eksik': 1, 'birim': 'adet'},
+                    {'ad': 'b', 'eksik': 2, 'birim': 'adet'},
+                    {'ad': 'c', 'eksik': 3, 'birim': 'gram'}]
+        self.assertEqual(tarif_eslestirme.oneri_cumlesi(self.omlet, eksikler),
+                         '1 adet a, 2 adet b ve 3 g c alırsan Omlet yapabilirsin.')
+
+
+class TarifSayfaTesti(TestCase):
+    fixtures = ['demo']
+
+    def test_demo_stokla_menemen_yapilabilir(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        yapilabilenler = [k['tarif'].ad for k in yanit.context['yapilabilenler']]
+        self.assertIn('Menemen', yapilabilenler)
+
+    def test_yumurta_silinince_menemen_alta_iner(self):
+        StokKalemi.objects.get(malzeme__ad='yumurta').delete()
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        alisverisle = [k['tarif'].ad for k in yanit.context['alisverisle']]
+        self.assertIn('Menemen', alisverisle)
+        self.assertContains(yanit, '2 adet yumurta alırsan Menemen yapabilirsin.')
+
+    def test_detay_sayfasi_var_yok_isareti(self):
+        menemen = Tarif.objects.get(ad='Menemen')
+        StokKalemi.objects.get(malzeme__ad='yumurta').delete()
+        yanit = self.client.get(reverse('tarif_detay', args=[menemen.pk]))
+        self.assertContains(yanit, 'Yumurta')      # ad_gorunumu ile büyük harf
+        self.assertContains(yanit, '✗ 2 adet eksik')
+        self.assertContains(yanit, '✓ var')
+        self.assertContains(yanit, 'Yapılışı')
+
+
+class GramajBilinmiyorTesti(TestCase):
+    """Adetli malzemenin gramı bilinmiyorsa sayfa çökmemeli, sadece o tarif uyarı göstermeli."""
+    fixtures = ['demo']
+
+    def setUp(self):
+        gizem = Malzeme.objects.create(ad='gizem', adet_gram=0)   # 1 adetin gramı bilinmiyor
+        self.gizemli = Tarif.objects.create(ad='Gizemli Tarif', yapilis='...')
+        TarifMalzemesi.objects.create(tarif=self.gizemli, malzeme=gizem, miktar=1, birim='adet')
+
+    def test_siralama_hatali_tarifi_isaretler_ve_sona_koyar(self):
+        sonuclar = tarif_eslestirme.tarifleri_sirala(Tarif.objects.all(), stok.stok_sozlugu())
+        self.assertEqual(sonuclar[-1]['tarif'].ad, 'Gizemli Tarif')
+        self.assertIn('bilinmiyor', sonuclar[-1]['hata'])
+        for sonuc in sonuclar[:-1]:
+            self.assertEqual(sonuc['hata'], '')
+
+    def test_tarifler_sayfasi_cokmez_digerleri_normal(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Gramaj bilinmiyor')
+        yapilabilenler = [k['tarif'].ad for k in yanit.context['yapilabilenler']]
+        self.assertIn('Menemen', yapilabilenler)
+        self.assertContains(yanit, '1 adet yumurta alırsan Omlet yapabilirsin.')
+
+    def test_detay_sayfasi_cokmez(self):
+        yanit = self.client.get(reverse('tarif_detay', args=[self.gizemli.pk]))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Gramaj bilinmiyor')

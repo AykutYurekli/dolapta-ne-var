@@ -41,6 +41,14 @@ def stok_listesi():
     return StokKalemi.objects.select_related('malzeme').order_by('malzeme__ad')
 
 
+def stok_sozlugu():
+    """Stoğu {malzeme adı: StokKalemi} sözlüğü olarak döndürür (tarif karşılaştırması için)."""
+    sozluk = {}
+    for kalem in stok_listesi():
+        sozluk[kalem.malzeme.ad] = kalem
+    return sozluk
+
+
 def stok_guncelle(kalem, miktar, birim):
     """Bir stok kaleminin miktarını ve birimini kullanıcının girdiği değerlerle değiştirir."""
     _kontrol_et(miktar, birim)
