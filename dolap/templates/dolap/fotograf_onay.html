@@ -1,0 +1,37 @@
+{% extends 'dolap/base.html' %}
+
+{% block icerik %}
+<h1>Tanınan malzemeler</h1>
+
+{% if onizleme %}
+<img class="onizleme" src="data:image/jpeg;base64,{{ onizleme }}" alt="Yüklenen fotoğraf">
+{% endif %}
+
+<p>Tahminler yanlış olabilir. Adı ve miktarı düzelt, istemediğin satırda <strong>Ekle</strong> kutusundaki işareti kaldır.
+Alttaki boş satırlara eksik malzemeleri yazabilirsin. <strong>Henüz hiçbir şey stoğa eklenmedi.</strong></p>
+
+<form method="post" action="{% url 'fotograf_onayla' %}">
+    {% csrf_token %}
+    {{ formset.management_form }}
+    <table class="onay-tablosu">
+        <tr>
+            <th>Malzeme</th>
+            <th>Miktar</th>
+            <th>Birim</th>
+            <th>Ekle</th>
+        </tr>
+        {% for form in formset %}
+        <tr>
+            <td>{{ form.ad }}{{ form.ad.errors }}</td>
+            <td>{{ form.miktar }}{{ form.miktar.errors }}</td>
+            <td>{{ form.birim }}</td>
+            <td>{{ form.ekle }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p>
+        <button type="submit" class="dugme">Onayla ve stoğa ekle</button>
+        <a class="dugme gri" href="{% url 'fotograftan_ekle' %}">Vazgeç</a>
+    </p>
+</form>
+{% endblock %}

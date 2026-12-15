@@ -1,0 +1,25 @@
+{% extends 'dolap/base.html' %}
+
+{% block icerik %}
+<h1>Fotoğraftan Ekle</h1>
+
+{% if not anahtar_var %}
+<div class="mesaj warning">
+    Görüntü tanıma şu an kullanılamıyor (API anahtarı tanımlı değil).
+    Malzemeleri <a href="{% url 'stok_ekle' %}">elle ekleyebilirsin</a>.
+</div>
+{% endif %}
+
+<p>Tezgâhının fotoğrafını yükle. Malzemeleri tahmin edeceğiz; sen kontrol edip onaylayınca stoğa eklenecek.</p>
+
+<!-- Gönderilince bekleme yazısını göster ve düğmeyi kilitle (iki kez basılmasın). -->
+<form method="post" enctype="multipart/form-data"
+      onsubmit="document.getElementById('bekleme').hidden = false; this.querySelector('button').disabled = true;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="dugme">Fotoğrafı tanı</button>
+</form>
+<p id="bekleme" class="bekleme" hidden>Malzemeler tanınıyor...</p>
+
+<p>Fotoğraf çalışmazsa: <a href="{% url 'stok_ekle' %}">Malzemeyi elle ekle</a></p>
+{% endblock %}

@@ -421,3 +421,409 @@ class YemegiYaptimSayfaTesti(TestCase):
 
     def test_detayda_dugme_var(self):
         self.assertContains(self.client.get(reverse('tarif_detay', args=[self.menemen.pk])), 'Yemeği yaptım')
+
+
+# ---------- Faz 5: fotoğraftan ekleme (gerçek API ÇAĞRILMAZ) ----------
+import os
+from unittest import mock
+
+import cv2
+import numpy as np
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from .moduller import goruntu_isleme, tanima_api
+
+
+def _sahte_fotograf(genislik, yukseklik):
+    """numpy ile düz renkli sahte bir resim üretir ve PNG baytı olarak döndürür."""
+    resim = np.full((yukseklik, genislik, 3), 200, dtype=np.uint8)
+    basarili, kodlanmis = cv2.imencode('.png', resim)
+    return kodlanmis.tobytes()
+
+
+class GoruntuIslemeTesti(TestCase):
+    def _boyut(self, jpeg):
+        resim = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        return resim.shape[1], resim.shape[0]   # (genişlik, yükseklik)
+
+    def test_buyuk_resim_1024_uzun_kenara_iner(self):
+        jpeg = goruntu_isleme.fotografi_hazirla(_sahte_fotograf(3000, 2000))
+        self.assertEqual(self._boyut(jpeg), (1024, 683))   # oran korunur
+
+    def test_dikey_resimde_de_uzun_kenar_1024(self):
+        jpeg = goruntu_isleme.fotografi_hazirla(_sahte_fotograf(2000, 3000))
+        self.assertEqual(self._boyut(jpeg), (683, 1024))
+
+    def test_kucuk_resim_buyutulmez(self):
+        jpeg = goruntu_isleme.fotografi_hazirla(_sahte_fotograf(800, 600))
+        self.assertEqual(self._boyut(jpeg), (800, 600))
+
+    def test_cikti_jpeg(self):
+        jpeg = goruntu_isleme.fotografi_hazirla(_sahte_fotograf(100, 100))
+        self.assertEqual(jpeg[:2], b'\xff\xd8')   # JPEG dosyaları bu iki baytla başlar
+
+    def test_bozuk_bayt_hata_verir(self):
+        with self.assertRaises(ValueError):
+            goruntu_isleme.fotografi_hazirla(b'bu bir resim degil')
+
+    def test_bos_bayt_hata_verir(self):
+        with self.assertRaises(ValueError):
+            goruntu_isleme.fotografi_hazirla(b'')
+
+
+class CevapAyristirmaTesti(TestCase):
+    def test_gecerli_json(self):
+        metin = '[{"ad": "soğan", "miktar": 2, "birim": "adet"}, {"ad": "peynir", "miktar": 250, "birim": "gram"}]'
+        self.assertEqual(tanima_api.cevabi_ayristir(metin), [
+            {'ad': 'soğan', 'miktar': 2.0, 'birim': 'adet'},
+            {'ad': 'peynir', 'miktar': 250.0, 'birim': 'gram'},
+        ])
+
+    def test_bozuk_json(self):
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.cevabi_ayristir('[{"ad": "soğan", ')
+
+    def test_liste_olmayan_json(self):
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.cevabi_ayristir('{"ad": "soğan"}')
+
+    def test_bos_cevap(self):
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.cevabi_ayristir('')
+
+    def test_hatali_satirlar_atlanir(self):
+        metin = '[{"ad": "", "miktar": 1, "birim": "adet"}, {"ad": "elma", "miktar": -1, "birim": "adet"}, ' \
+                '{"ad": "un", "miktar": 500, "birim": "kilo"}, {"ad": "domates", "miktar": 3, "birim": "adet"}]'
+        self.assertEqual(tanima_api.cevabi_ayristir(metin), [{'ad': 'domates', 'miktar': 3.0, 'birim': 'adet'}])
+
+    def test_hata_mesaji_turkce(self):
+        self.assertEqual(str(tanima_api.TanimaHatasi()),
+                         'Görüntü tanıma şu an kullanılamıyor, malzemeleri elle ekleyebilirsin.')
+
+
+class TanimaApiTesti(TestCase):
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_anahtar_yoksa_tanima_hatasi(self, sahte_yaz):
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertIn('GEMINI_API_KEY', sahte_yaz.call_args.args[0])
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar'})
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_servis_hatasi_tanima_hatasina_donusur(self, sahte_yaz, sahte_istemci):
+        sahte_istemci.return_value.models.generate_content.side_effect = ConnectionError('ağ yok')
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.malzemeleri_tani(b'...')
+        # Gerçek hata türü ve ayrıntısı terminale yazılmalı
+        yazilan = sahte_yaz.call_args.args[0]
+        self.assertIn('ConnectionError', yazilan)
+        self.assertIn('ağ yok', yazilan)
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar'})
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_json_olmayan_cevap_tanima_hatasi(self, sahte_yaz, sahte_istemci):
+        sahte_istemci.return_value.models.generate_content.return_value.text = 'Merhaba, fotoğrafta domates var.'
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertIn('Merhaba, fotoğrafta domates var.', sahte_yaz.call_args.args[0])
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar'})
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_zaman_asimi_turkce_mesaj_ve_terminale_gercek_hata(self, sahte_yaz, sahte_istemci):
+        class ReadTimeout(Exception):   # httpx2.ReadTimeout yerine aynı adlı sahte hata
+            pass
+        sahte_istemci.return_value.models.generate_content.side_effect = ReadTimeout('timed out')
+        with self.assertRaises(tanima_api.TanimaHatasi) as yakalanan:
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertIn('20 saniyede cevap vermedi', str(yakalanan.exception))
+        yazilan = sahte_yaz.call_args.args[0]
+        self.assertIn('ReadTimeout', yazilan)
+        self.assertIn('timed out', yazilan)
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar', 'GEMINI_MODEL': ''})   # .env'den bağımsız
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_zaman_asimi_tekrar_deneme_ve_dusunme_ayarlari(self, sahte_yaz, sahte_istemci):
+        sahte_istemci.return_value.models.generate_content.return_value.text = '[]'
+        tanima_api.malzemeleri_tani(b'...')
+        ayarlar = sahte_istemci.call_args.kwargs['http_options']
+        self.assertEqual(ayarlar.timeout, 20000)                  # 20 saniye
+        self.assertEqual(ayarlar.retry_options.attempts, 1)       # tekrar deneme yok
+        config = sahte_istemci.return_value.models.generate_content.call_args.kwargs['config']
+        self.assertEqual(config.thinking_config.thinking_level, tanima_api.types.ThinkingLevel.LOW)
+        # Başarılı istekte süre terminale yazılır
+        self.assertIn('saniye sürdü', sahte_yaz.call_args.args[0])
+
+    def test_zaman_asimi_mi(self):
+        class ConnectTimeout(Exception):
+            pass
+        self.assertTrue(tanima_api.zaman_asimi_mi(ConnectTimeout()))
+        self.assertFalse(tanima_api.zaman_asimi_mi(ConnectionError()))
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar', 'GEMINI_MODEL': ''})
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_basarili_cevap_ve_varsayilan_model(self, sahte_yaz, sahte_istemci):
+        sahte_istemci.return_value.models.generate_content.return_value.text = \
+            '[{"ad": "domates", "miktar": 3, "birim": "adet"}]'
+        sonuc = tanima_api.malzemeleri_tani(b'...')
+        self.assertEqual(sonuc, [{'ad': 'domates', 'miktar': 3.0, 'birim': 'adet'}])
+        cagri = sahte_istemci.return_value.models.generate_content.call_args
+        self.assertEqual(cagri.kwargs['model'], tanima_api.VARSAYILAN_MODEL)
+        self.assertEqual(cagri.kwargs['config'].response_mime_type, 'application/json')
+
+    @mock.patch.dict(os.environ, {'GEMINI_MODEL': 'baska-model'})
+    def test_model_adi_ortam_degiskeninden(self):
+        self.assertEqual(tanima_api.model_adi(), 'baska-model')
+
+
+SAHTE_TANIMA = [
+    {'ad': 'soğan', 'miktar': 2.0, 'birim': 'adet'},
+    {'ad': 'domates', 'miktar': 3.0, 'birim': 'adet'},
+]
+
+
+def _onay_verisi(satirlar):
+    """Onay formunun POST verisini üretir (Django formset biçiminde)."""
+    veri = {
+        'form-TOTAL_FORMS': str(len(satirlar)),
+        'form-INITIAL_FORMS': '0',
+        'form-MIN_NUM_FORMS': '0',
+        'form-MAX_NUM_FORMS': '1000',
+    }
+    for sira, satir in enumerate(satirlar):
+        veri[f'form-{sira}-ad'] = satir[0]
+        veri[f'form-{sira}-miktar'] = satir[1]
+        veri[f'form-{sira}-birim'] = satir[2]
+        if satir[3]:
+            veri[f'form-{sira}-ekle'] = 'on'
+    return veri
+
+
+class FotografAkisTesti(TestCase):
+    def _yukle(self):
+        dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(3000, 2000), content_type='image/png')
+        return self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=SAHTE_TANIMA)
+    def test_yukleme_sonrasi_stok_degismez(self, sahte_tani):
+        yanit = self._yukle()
+        self.assertEqual(yanit.status_code, 200)
+        self.assertEqual(StokKalemi.objects.count(), 0)        # HİÇBİR şey kaydedilmedi
+        self.assertContains(yanit, 'value="soğan"')            # düzenlenebilir tabloda
+        self.assertContains(yanit, 'name="form-0-miktar" value="2"')   # 2.0 değil 2
+        self.assertNotContains(yanit, 'value="2.0"')
+        self.assertContains(yanit, 'Onayla ve stoğa ekle')
+        self.assertContains(yanit, '<th>Ekle</th>')
+        self.assertContains(yanit, 'id="id_form-0-ekle" checked')   # varsayılan işaretli
+        self.assertContains(yanit, 'data:image/jpeg;base64,')  # önizleme
+        # Gemini'ye giden fotoğraf küçültülmüş JPEG olmalı
+        gonderilen = sahte_tani.call_args.args[0]
+        self.assertEqual(gonderilen[:2], b'\xff\xd8')
+
+    def test_onay_sonrasi_stok_artar(self):
+        stok.stoga_ekle('soğan', 1, 'adet')
+        veri = _onay_verisi([
+            ('soğan', '2', 'adet', True),
+            ('domates', '3', 'adet', True),
+            ('lastik', '1', 'adet', False),     # "Ekle" işareti kaldırılmış: eklenmez
+            ('makarna', '250', 'gram', True),   # kullanıcının elle eklediği satır
+            ('', '', 'adet', True),             # boş satır: yok sayılır
+        ])
+        yanit = self.client.post(reverse('fotograf_onayla'), veri)
+        self.assertRedirects(yanit, reverse('stok_sayfasi'))
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='soğan').miktar, 3)   # 1 + 2
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='domates').miktar, 3)
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='makarna').miktar, 250)
+        self.assertFalse(StokKalemi.objects.filter(malzeme__ad='lastik').exists())
+
+    def test_miktarsiz_satir_hata_verir_stok_degismez(self):
+        veri = _onay_verisi([('soğan', '2', 'adet', True), ('domates', '', 'adet', True)])
+        yanit = self.client.post(reverse('fotograf_onayla'), veri)
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Miktar gir.')
+        self.assertEqual(StokKalemi.objects.count(), 0)
+
+    def test_bir_satir_hataliysa_hicbiri_eklenmez(self):
+        Malzeme.objects.create(ad='peynir', varsayilan_birim='gram')
+        stok.stoga_ekle('peynir', 200, 'gram')
+        veri = _onay_verisi([('soğan', '2', 'adet', True), ('peynir', '1', 'adet', True)])
+        yanit = self.client.post(reverse('fotograf_onayla'), veri)
+        self.assertContains(yanit, 'Hiçbir malzeme eklenmedi')
+        self.assertFalse(StokKalemi.objects.filter(malzeme__ad='soğan').exists())
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='peynir').miktar, 200)
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=SAHTE_TANIMA)
+    def test_bozuk_dosya_hata_mesaji(self, sahte_tani):
+        dosya = SimpleUploadedFile('bozuk.jpg', b'resim degil', content_type='image/jpeg')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertContains(yanit, 'Fotoğraf okunamadı')
+        sahte_tani.assert_not_called()
+
+
+@mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+class AnahtarYokTesti(TestCase):
+    def test_sayfa_uyariyla_acilir(self):
+        yanit = self.client.get(reverse('fotograftan_ekle'))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Görüntü tanıma şu an kullanılamıyor')
+        self.assertContains(yanit, reverse('stok_ekle'))
+
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_yukleme_cokmez_hata_mesaji_verir(self, sahte_yaz):
+        dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(500, 400), content_type='image/png')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Görüntü tanıma şu an kullanılamıyor, malzemeleri elle ekleyebilirsin.')
+        self.assertContains(yanit, reverse('stok_ekle'))
+        self.assertEqual(StokKalemi.objects.count(), 0)
+
+    def test_elle_ekleme_calisir(self):
+        self.client.post(reverse('stok_ekle'), {'ad': 'soğan', 'miktar': '1', 'birim': 'adet'})
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='soğan').miktar, 1)
+
+
+class TerminalYazTesti(TestCase):
+    def test_terminale_yazar(self):
+        with mock.patch('builtins.print') as sahte_print:
+            tanima_api.terminal_yaz('deneme hatası')
+        self.assertIn('deneme hatası', sahte_print.call_args.args[0])
+
+
+class BeklemeYazisiTesti(TestCase):
+    def test_yukleme_sayfasinda_bekleme_yazisi_var(self):
+        yanit = self.client.get(reverse('fotograftan_ekle'))
+        self.assertContains(yanit, 'Malzemeler tanınıyor...')
+        self.assertContains(yanit, 'id="bekleme"')
+
+
+
+# ---------- 503/504'te yedek model ----------
+def _kodlu_hata(kod):
+    """Gemini'nin 503/504 gibi hatalarını taklit eden sahte hata (HTTP kodu 'code' alanında)."""
+    hata = Exception(f'{kod} UNAVAILABLE')
+    hata.code = kod
+    return hata
+
+
+@mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar', 'GEMINI_MODEL': '', 'GEMINI_YEDEK_MODEL': ''})
+@mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+@mock.patch('dolap.moduller.tanima_api.genai.Client')
+class YedekModelTesti(TestCase):
+    def _cagrilan_modeller(self, sahte_istemci):
+        modeller = []
+        for cagri in sahte_istemci.return_value.models.generate_content.call_args_list:
+            modeller.append(cagri.kwargs['model'])
+        return modeller
+
+    def _terminal_yazilari(self, sahte_yaz):
+        yazilar = []
+        for cagri in sahte_yaz.call_args_list:
+            yazilar.append(cagri.args[0])
+        return '\n'.join(yazilar)
+
+    def test_503_ve_504te_yedek_modelle_bir_kez_daha_dener(self, sahte_istemci, sahte_yaz):
+        for kod in [503, 504]:
+            with self.subTest(kod=kod):
+                sahte_istemci.reset_mock()
+                sahte_yaz.reset_mock()
+                basarili_cevap = mock.Mock(text='[{"ad": "domates", "miktar": 3, "birim": "adet"}]')
+                sahte_istemci.return_value.models.generate_content.side_effect = [_kodlu_hata(kod), basarili_cevap]
+
+                sonuc = tanima_api.malzemeleri_tani(b'...')
+
+                self.assertEqual(sonuc, [{'ad': 'domates', 'miktar': 3.0, 'birim': 'adet'}])
+                self.assertEqual(self._cagrilan_modeller(sahte_istemci), ['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+                yazilar = self._terminal_yazilari(sahte_yaz)
+                self.assertIn(f'gemini-3.8-flash {kod} verdi', yazilar)
+                self.assertIn('Cevap veren model: gemini-3.5-flash-lite', yazilar)
+
+    def test_yedek_model_minimal_dusunme_kullanir(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = [_kodlu_hata(503), mock.Mock(text='[]')]
+        tanima_api.malzemeleri_tani(b'...')
+        cagrilar = sahte_istemci.return_value.models.generate_content.call_args_list
+        self.assertEqual(cagrilar[0].kwargs['config'].thinking_config.thinking_level, tanima_api.types.ThinkingLevel.LOW)
+        self.assertEqual(cagrilar[1].kwargs['config'].thinking_config.thinking_level, tanima_api.types.ThinkingLevel.MINIMAL)
+
+    def test_yedek_de_basarisizsa_tanima_hatasi_ve_ucuncu_deneme_yok(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = [_kodlu_hata(503), _kodlu_hata(503)]
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertEqual(len(self._cagrilan_modeller(sahte_istemci)), 2)
+
+    def test_baska_hatalarda_yedege_gecilmez(self, sahte_istemci, sahte_yaz):
+        for kod in [400, 429, 500]:
+            with self.subTest(kod=kod):
+                sahte_istemci.reset_mock()
+                sahte_istemci.return_value.models.generate_content.side_effect = _kodlu_hata(kod)
+                with self.assertRaises(tanima_api.TanimaHatasi):
+                    tanima_api.malzemeleri_tani(b'...')
+                self.assertEqual(self._cagrilan_modeller(sahte_istemci), ['gemini-3.8-flash'])
+
+    def test_istemci_zaman_asiminda_yedege_gecilmez(self, sahte_istemci, sahte_yaz):
+        class ReadTimeout(Exception):
+            pass
+        sahte_istemci.return_value.models.generate_content.side_effect = ReadTimeout('timed out')
+        with self.assertRaises(tanima_api.TanimaHatasi) as yakalanan:
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertIn('20 saniyede cevap vermedi', str(yakalanan.exception))
+        self.assertEqual(len(self._cagrilan_modeller(sahte_istemci)), 1)
+
+    def test_yedek_model_ortam_degiskeninden_degisir(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = [_kodlu_hata(503), mock.Mock(text='[]')]
+        with mock.patch.dict(os.environ, {'GEMINI_YEDEK_MODEL': 'gemini-3.1-flash-lite'}):
+            tanima_api.malzemeleri_tani(b'...')
+        self.assertEqual(self._cagrilan_modeller(sahte_istemci)[1], 'gemini-3.1-flash-lite')
+
+    def test_yedek_ana_modelle_ayniysa_tekrar_denenmez(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = _kodlu_hata(503)
+        with mock.patch.dict(os.environ, {'GEMINI_YEDEK_MODEL': 'gemini-3.8-flash'}):
+            with self.assertRaises(tanima_api.TanimaHatasi):
+                tanima_api.malzemeleri_tani(b'...')
+        self.assertEqual(len(self._cagrilan_modeller(sahte_istemci)), 1)
+
+
+
+# ---------- Prompt'a bilinen malzeme adları ----------
+class BilinenAdlarTesti(TestCase):
+    def test_prompt_bilinen_adlari_icerir(self):
+        prompt = tanima_api.prompt_olustur(['biber', 'domates'])
+        self.assertIn('biber, domates', prompt)
+        self.assertIn('"yeşil biber" yerine "biber"', prompt)
+
+    def test_liste_bossa_temel_prompt(self):
+        self.assertEqual(tanima_api.prompt_olustur([]), tanima_api.PROMPT)
+        self.assertEqual(tanima_api.prompt_olustur(None), tanima_api.PROMPT)
+
+    def test_malzeme_adlari_alfabetik(self):
+        Malzeme.objects.create(ad='yumurta')
+        Malzeme.objects.create(ad='biber')
+        self.assertEqual(stok.malzeme_adlari(), ['biber', 'yumurta'])
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar'})
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    @mock.patch('dolap.moduller.tanima_api.genai.Client')
+    def test_gemini_istegine_adlar_gider(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.return_value.text = '[]'
+        tanima_api.malzemeleri_tani(b'...', ['biber', 'soğan'])
+        icerik = sahte_istemci.return_value.models.generate_content.call_args.kwargs['contents']
+        self.assertIn('biber, soğan', icerik[1])
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=[])
+    def test_sayfa_veritabanindaki_adlari_gonderir(self, sahte_tani):
+        Malzeme.objects.create(ad='biber')
+        Malzeme.objects.create(ad='domates')
+        dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(100, 100), content_type='image/png')
+        self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertEqual(sahte_tani.call_args.args[1], ['biber', 'domates'])
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani',
+                return_value=[{'ad': 'peynir', 'miktar': 150.5, 'birim': 'gram'}])
+    def test_ondalikli_miktar_korunur(self, sahte_tani):
+        dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(100, 100), content_type='image/png')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertContains(yanit, 'name="form-0-miktar" value="150.5"')

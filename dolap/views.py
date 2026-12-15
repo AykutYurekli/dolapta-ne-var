@@ -1,10 +1,12 @@
 # Sayfa fonksiyonları: formu okur, modül fonksiyonunu çağırır, şablonu döndürür.
+import base64
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import StokDuzenleForm, StokEkleForm
+from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm
 from .models import StokKalemi, Tarif, ad_gorunumu
-from .moduller import birimler, kalori, stok, tarif_eslestirme
+from .moduller import birimler, goruntu_isleme, kalori, stok, tanima_api, tarif_eslestirme
 
 
 def ana_sayfa(request):
@@ -178,3 +180,79 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
         'yapilabilir': len(eksikler) == 0,
         'dusme_eksikleri': dusme_eksikleri,
     })
+
+
+def fotograftan_ekle(request):
+    """GET: yükleme formu. POST: fotoğrafı hazırla, Gemini ile tanı, düzenlenebilir tabloyu göster.
+
+    Bu adımda stoğa HİÇBİR ŞEY kaydedilmez.
+    """
+    if request.method != 'POST':
+        return _fotograf_formu_goster(request, FotografForm())
+
+    form = FotografForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return _fotograf_formu_goster(request, form)
+
+    try:
+        jpeg = goruntu_isleme.fotografi_hazirla(request.FILES['fotograf'].read())
+        tanimlananlar = tanima_api.malzemeleri_tani(jpeg, stok.malzeme_adlari())
+    except (ValueError, tanima_api.TanimaHatasi) as hata:
+        messages.error(request, str(hata))
+        return _fotograf_formu_goster(request, form)
+
+    if len(tanimlananlar) == 0:
+        messages.warning(request, 'Fotoğrafta malzeme bulunamadı. Boş satırlara kendin yazabilirsin.')
+
+    # Miktarları okunaklı yaz: 3.0 yerine 3, 150.5 olduğu gibi
+    baslangic_satirlari = []
+    for malzeme in tanimlananlar:
+        baslangic_satirlari.append({
+            'ad': malzeme['ad'],
+            'miktar': birimler.sayi_yazisi(malzeme['miktar']),
+            'birim': malzeme['birim'],
+        })
+
+    return render(request, 'dolap/fotograf_onay.html', {
+        'formset': OnayFormSeti(initial=baslangic_satirlari),
+        'onizleme': base64.b64encode(jpeg).decode('ascii'),
+    })
+
+
+def _fotograf_formu_goster(request, form):
+    """Yükleme sayfasını gösterir (anahtar yoksa önceden uyarı verir)."""
+    return render(request, 'dolap/fotograf_yukle.html', {
+        'form': form,
+        'anahtar_var': tanima_api.anahtar_var_mi(),
+    })
+
+
+def fotograf_onayla(request):
+    """POST: kullanıcının düzelttiği tabloyu okur, "Ekle" işaretli satırları stoğa ekler."""
+    if request.method != 'POST':
+        return redirect('fotograftan_ekle')
+
+    formset = OnayFormSeti(request.POST)
+    if not formset.is_valid():
+        messages.error(request, 'Tabloda hatalı satırlar var, lütfen düzelt.')
+        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+
+    eklenecekler = []
+    for form in formset:
+        veri = form.cleaned_data
+        if not veri.get('ad') or not veri.get('ekle'):
+            continue   # boş satır veya "Ekle" işareti kaldırılmış
+        eklenecekler.append({'ad': veri['ad'], 'miktar': veri['miktar'], 'birim': veri['birim']})
+
+    if len(eklenecekler) == 0:
+        messages.warning(request, 'Eklenecek malzeme yok.')
+        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+
+    try:
+        sayi = stok.coklu_stoga_ekle(eklenecekler)
+    except ValueError as hata:
+        messages.error(request, 'Hiçbir malzeme eklenmedi. ' + str(hata))
+        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+
+    messages.success(request, f'{sayi} malzeme stoğa eklendi.')
+    return redirect('stok_sayfasi')

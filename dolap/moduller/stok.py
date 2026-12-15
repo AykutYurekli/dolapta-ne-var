@@ -52,6 +52,14 @@ def stok_sozlugu():
     return sozluk
 
 
+def malzeme_adlari():
+    """Veritabanındaki tüm malzeme adlarını alfabetik sırayla döndürür (Gemini'ye ipucu olarak)."""
+    adlar = []
+    for malzeme in Malzeme.objects.order_by('ad'):
+        adlar.append(malzeme.ad)
+    return adlar
+
+
 def stok_guncelle(kalem, miktar, birim):
     """Bir stok kaleminin miktarını ve birimini kullanıcının girdiği değerlerle değiştirir."""
     _kontrol_et(miktar, birim)
@@ -103,3 +111,18 @@ def tariften_dus(tarif):
                 kalem.miktar = kalan
                 kalem.save()
     return (True, [])
+
+
+def coklu_stoga_ekle(satirlar):
+    """[{'ad', 'miktar', 'birim'}, ...] listesini stoğa ekler. Ya hepsi eklenir ya hiçbiri.
+
+    Bir satır hatalıysa (örn. gramajı bilinmeyen malzemede birim farkı) ValueError fırlatır
+    ve transaction sayesinde o ana kadar eklenenler de geri alınır.
+    """
+    with transaction.atomic():
+        for satir in satirlar:
+            try:
+                stoga_ekle(satir['ad'], satir['miktar'], satir['birim'])
+            except ValueError as hata:
+                raise ValueError(f'{satir["ad"]}: {hata}')
+    return len(satirlar)

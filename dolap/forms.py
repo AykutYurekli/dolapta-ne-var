@@ -11,6 +11,33 @@ class StokEkleForm(forms.Form):
     birim = forms.ChoiceField(label='Birim', choices=BIRIM_SECENEKLERI)
 
 
+class FotografForm(forms.Form):
+    """Tezgâh fotoğrafı yükleme formu."""
+    fotograf = forms.FileField(
+        label='Fotoğraf',
+        widget=forms.ClearableFileInput(attrs={'accept': 'image/*'}),
+    )
+
+
+class OnaySatiriForm(forms.Form):
+    """Tanınan malzemeler tablosunun bir satırı. Ad boşsa veya "Ekle" işaretsizse satır yok sayılır."""
+    ad = forms.CharField(label='Malzeme', max_length=100, required=False)
+    miktar = forms.FloatField(label='Miktar', min_value=0.01, required=False)
+    birim = forms.ChoiceField(label='Birim', choices=BIRIM_SECENEKLERI)
+    ekle = forms.BooleanField(label='Ekle', required=False, initial=True)   # varsayılan: işaretli
+
+    def clean(self):
+        """Adı yazılı ve eklenecek satırda miktar zorunludur."""
+        veri = super().clean()
+        if veri.get('ad') and veri.get('ekle') and veri.get('miktar') is None:
+            self.add_error('miktar', 'Miktar gir.')
+        return veri
+
+
+# Onay tablosu: tanınan satırlar + kullanıcının doldurabileceği 3 boş satır
+OnayFormSeti = forms.formset_factory(OnaySatiriForm, extra=3)
+
+
 class StokDuzenleForm(forms.Form):
     """Miktar, birim ve malzemenin dönüşüm/kalori bilgisi düzeltilebilir."""
     miktar = forms.FloatField(label='Miktar', min_value=0.01)
