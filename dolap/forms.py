@@ -12,6 +12,8 @@ class StokEkleForm(forms.Form):
 
 
 class StokDuzenleForm(forms.Form):
-    """Sadece miktar ve birim değiştirilir."""
+    """Miktar, birim ve malzemenin dönüşüm/kalori bilgisi düzeltilebilir."""
     miktar = forms.FloatField(label='Miktar', min_value=0.01)
     birim = forms.ChoiceField(label='Birim', choices=BIRIM_SECENEKLERI)
+    adet_gram = forms.FloatField(label='1 adet kaç gram? (bilinmiyorsa 0)', min_value=0)
+    kalori_100g = forms.FloatField(label='100 g kaç kcal? (bilinmiyorsa 0)', min_value=0)

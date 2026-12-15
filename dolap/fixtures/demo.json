@@ -6,7 +6,7 @@
       "ad": "soğan",
       "varsayilan_birim": "adet",
       "adet_gram": 110,
-      "kalori_100g": 0
+      "kalori_100g": 40
     }
   },
   {
@@ -16,7 +16,7 @@
       "ad": "domates",
       "varsayilan_birim": "adet",
       "adet_gram": 120,
-      "kalori_100g": 0
+      "kalori_100g": 18
     }
   },
   {
@@ -26,7 +26,7 @@
       "ad": "yumurta",
       "varsayilan_birim": "adet",
       "adet_gram": 50,
-      "kalori_100g": 0
+      "kalori_100g": 143
     }
   },
   {
@@ -36,7 +36,7 @@
       "ad": "biber",
       "varsayilan_birim": "adet",
       "adet_gram": 30,
-      "kalori_100g": 0
+      "kalori_100g": 20
     }
   },
   {
@@ -46,7 +46,7 @@
       "ad": "patates",
       "varsayilan_birim": "adet",
       "adet_gram": 170,
-      "kalori_100g": 0
+      "kalori_100g": 77
     }
   },
   {
@@ -56,7 +56,7 @@
       "ad": "salatalık",
       "varsayilan_birim": "adet",
       "adet_gram": 200,
-      "kalori_100g": 0
+      "kalori_100g": 15
     }
   },
   {
@@ -66,7 +66,7 @@
       "ad": "peynir",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 264
     }
   },
   {
@@ -76,7 +76,7 @@
       "ad": "makarna",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 371
     }
   },
   {
@@ -86,7 +86,7 @@
       "ad": "pirinç",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 365
     }
   },
   {
@@ -96,7 +96,7 @@
       "ad": "un",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 364
     }
   },
   {
@@ -106,7 +106,7 @@
       "ad": "süt",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 61
     }
   },
   {
@@ -116,7 +116,7 @@
       "ad": "tereyağı",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 717
     }
   },
   {
@@ -126,7 +126,7 @@
       "ad": "zeytinyağı",
       "varsayilan_birim": "gram",
       "adet_gram": 0,
-      "kalori_100g": 0
+      "kalori_100g": 884
     }
   },
   {

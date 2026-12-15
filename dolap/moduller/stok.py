@@ -1,4 +1,4 @@
-# Stok işlemleri: ekle, listele, güncelle, sil.
+# Stok işlemleri: ekle, listele, güncelle, sil (ve malzeme bilgisini düzeltme).
 # Önemli fonksiyon: stoga_ekle (aynı malzeme varsa miktarı toplar, yeni kayıt açmaz).
 # Hatalı giriş olursa ValueError fırlatır; mesajı Türkçedir, view kullanıcıya gösterir.
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
@@ -48,6 +48,16 @@ def stok_guncelle(kalem, miktar, birim):
     kalem.birim = birim
     kalem.save()
     return kalem
+
+
+def malzeme_guncelle(malzeme, adet_gram, kalori_100g):
+    """Malzemenin 1 adet gramını ve 100 g kalorisini düzeltir (0 = bilinmiyor)."""
+    if adet_gram < 0 or kalori_100g < 0:
+        raise ValueError('Adet gramı ve kalori eksi olamaz.')
+    malzeme.adet_gram = adet_gram
+    malzeme.kalori_100g = kalori_100g
+    malzeme.save()
+    return malzeme
 
 
 def stok_sil(kalem):

@@ -103,3 +103,8 @@ input, select {
     list-style: none;
     padding: 0;
 }
+
+.toplam td {
+    font-weight: bold;
+    background: #e8f5e9;
+}

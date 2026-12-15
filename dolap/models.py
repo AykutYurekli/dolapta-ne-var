@@ -15,6 +15,20 @@ def ad_duzenle(ad):
     return ad.lower()
 
 
+def ad_gorunumu(ad):
+    """Ekranda göstermek için ilk harfi büyütür (domates -> Domates, ışık -> Işık)."""
+    if ad == '':
+        return ad
+    ilk = ad[0]
+    if ilk == 'i':
+        ilk = 'İ'
+    elif ilk == 'ı':
+        ilk = 'I'
+    else:
+        ilk = ilk.upper()
+    return ilk + ad[1:]
+
+
 class Malzeme(models.Model):
     """Bir yiyecek malzemesi: adı, varsayılan birimi, 1 adetin gramı ve 100 g kalorisi."""
     ad = models.CharField(max_length=100, unique=True)

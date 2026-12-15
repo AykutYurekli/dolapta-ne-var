@@ -2,7 +2,7 @@
 
 {% block icerik %}
 <h1>Silinsin mi?</h1>
-<p><strong>{{ kalem.malzeme.ad }}</strong> ({{ yazi }}) stoktan silinecek.</p>
+<p><strong>{{ ad }}</strong> ({{ yazi }}) stoktan silinecek.</p>
 <form method="post">
     {% csrf_token %}
     <button type="submit" class="dugme kirmizi">Evet, sil</button>

@@ -88,7 +88,7 @@ class SayfaTesti(TestCase):
     def test_stok_sayfasi_aciliyor(self):
         stok.stoga_ekle('soğan', 2, 'adet')
         yanit = self.client.get(reverse('stok_sayfasi'))
-        self.assertContains(yanit, 'soğan')
+        self.assertContains(yanit, 'Soğan')
 
     def test_sil_get_ile_silmez_post_ile_siler(self):
         kalem = stok.stoga_ekle('soğan', 2, 'adet')
@@ -101,3 +101,75 @@ class SayfaTesti(TestCase):
     def test_form_ile_ekleme(self):
         self.client.post(reverse('stok_ekle'), {'ad': 'makarna', 'miktar': '250', 'birim': 'gram'})
         self.assertEqual(StokKalemi.objects.get().miktar, 250)
+
+
+# ---------- Faz 2: kalori ----------
+from .models import ad_gorunumu
+from .moduller import kalori
+
+
+class KaloriTesti(TestCase):
+    def setUp(self):
+        self.yumurta = Malzeme.objects.create(ad='yumurta', adet_gram=50, kalori_100g=143)
+        self.makarna = Malzeme.objects.create(ad='makarna', varsayilan_birim='gram', kalori_100g=371)
+        self.sirli = Malzeme.objects.create(ad='gizem')   # kalori verisi yok
+
+    def test_gram_girisinde_hesap(self):
+        self.assertEqual(kalori.tahmini_kalori(self.makarna, 200, 'gram'), 742)
+
+    def test_adet_girisinde_ortalama_gramajla_hesap(self):
+        # 2 yumurta = 100 g -> 143 kcal
+        self.assertEqual(kalori.tahmini_kalori(self.yumurta, 2, 'adet'), 143)
+
+    def test_sonuc_tam_sayiya_yuvarlanir(self):
+        self.assertEqual(kalori.tahmini_kalori(self.yumurta, 1, 'adet'), 72)   # 71.5
+
+    def test_veri_yoksa_none(self):
+        self.assertIsNone(kalori.tahmini_kalori(self.sirli, 100, 'gram'))
+
+    def test_adet_gram_bilinmiyorsa_none(self):
+        self.assertIsNone(kalori.tahmini_kalori(self.makarna, 1, 'adet'))
+
+    def test_miktar_degisince_kcal_degisir(self):
+        self.assertNotEqual(kalori.tahmini_kalori(self.yumurta, 2, 'adet'),
+                            kalori.tahmini_kalori(self.yumurta, 4, 'adet'))
+
+    def test_toplam_verisizleri_atlar(self):
+        stok.stoga_ekle('yumurta', 2, 'adet')
+        stok.stoga_ekle('gizem', 100, 'gram')
+        self.assertEqual(kalori.toplam_kalori(stok.stok_listesi()), 143)
+
+
+class KaloriSayfaTesti(TestCase):
+    def test_stok_sayfasinda_kcal_ve_toplam(self):
+        Malzeme.objects.create(ad='yumurta', adet_gram=50, kalori_100g=143)
+        stok.stoga_ekle('yumurta', 2, 'adet')
+        yanit = self.client.get(reverse('stok_sayfasi'))
+        self.assertContains(yanit, 'Tahmini kcal')
+        self.assertContains(yanit, '143 kcal')
+        self.assertContains(yanit, 'Toplam tahmini kalori')
+
+    def test_veri_yok_yazar(self):
+        stok.stoga_ekle('gizem', 1, 'adet')
+        self.assertContains(self.client.get(reverse('stok_sayfasi')), 'veri yok')
+
+    def test_duzenleme_malzeme_bilgisini_degistirir(self):
+        kalem = stok.stoga_ekle('yumurta', 2, 'adet')
+        self.client.post(reverse('stok_duzenle', args=[kalem.pk]),
+                         {'miktar': '3', 'birim': 'adet', 'adet_gram': '60', 'kalori_100g': '150'})
+        kalem.refresh_from_db()
+        self.assertEqual(kalem.miktar, 3)
+        self.assertEqual(kalem.malzeme.adet_gram, 60)
+        self.assertEqual(kalem.malzeme.kalori_100g, 150)
+
+
+class AdGorunumuTesti(TestCase):
+    def test_bas_harf_buyur(self):
+        self.assertEqual(ad_gorunumu('domates'), 'Domates')
+        self.assertEqual(ad_gorunumu('ışık'), 'Işık')
+        self.assertEqual(ad_gorunumu('incir'), 'İncir')
+
+    def test_liste_buyuk_harfli_gosterir_veritabani_kucuk_kalir(self):
+        stok.stoga_ekle('domates', 1, 'adet')
+        self.assertContains(self.client.get(reverse('stok_sayfasi')), 'Domates')
+        self.assertEqual(Malzeme.objects.get().ad, 'domates')
