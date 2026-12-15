@@ -11,4 +11,5 @@ urlpatterns = [
     path('stok/<int:pk>/sil/', views.stok_sil, name='stok_sil'),
     path('tarifler/', views.tarifler_sayfasi, name='tarifler_sayfasi'),
     path('tarifler/<int:pk>/', views.tarif_detay, name='tarif_detay'),
+    path('tarifler/<int:pk>/yaptim/', views.yemegi_yaptim, name='yemegi_yaptim'),
 ]

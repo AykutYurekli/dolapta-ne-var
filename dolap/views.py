@@ -120,6 +120,31 @@ def tarifler_sayfasi(request):
 def tarif_detay(request, pk):
     """Tarifin malzemelerini (stokta var/yok işaretiyle) ve yapılışını gösterir."""
     tarif = get_object_or_404(Tarif, pk=pk)
+    return _tarif_detay_goster(request, tarif, [])
+
+
+def yemegi_yaptim(request, pk):
+    """POST: tarifin malzemelerini stoktan düşer. Eksik varsa stok değişmez, eksikler gösterilir."""
+    tarif = get_object_or_404(Tarif, pk=pk)
+    if request.method != 'POST':
+        return redirect('tarif_detay', pk=pk)
+
+    try:
+        basarili, eksikler = stok.tariften_dus(tarif)
+    except ValueError as hata:
+        messages.error(request, 'Yemek kaydedilemedi, stok değişmedi. ' + str(hata))
+        return redirect('tarif_detay', pk=pk)
+
+    if basarili:
+        messages.success(request, 'Afiyet olsun! Stok güncellendi.')
+        return redirect('stok_sayfasi')
+
+    messages.error(request, 'Yemek kaydedilemedi, stok değişmedi. Eksik malzemeler:')
+    return _tarif_detay_goster(request, tarif, _eksik_yazilari(eksikler))
+
+
+def _tarif_detay_goster(request, tarif, dusme_eksikleri):
+    """Tarif detay sayfasını hazırlar. dusme_eksikleri: 'Yemeği yaptım' başarısızsa kırmızı liste."""
     hata = ''
     try:
         eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok.stok_sozlugu())
@@ -151,4 +176,5 @@ def tarif_detay(request, pk):
         'hata': hata,
         'oneri': tarif_eslestirme.oneri_cumlesi(tarif, eksikler),
         'yapilabilir': len(eksikler) == 0,
+        'dusme_eksikleri': dusme_eksikleri,
     })

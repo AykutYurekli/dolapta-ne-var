@@ -324,3 +324,100 @@ class GramajBilinmiyorTesti(TestCase):
         yanit = self.client.get(reverse('tarif_detay', args=[self.gizemli.pk]))
         self.assertEqual(yanit.status_code, 200)
         self.assertContains(yanit, 'Gramaj bilinmiyor')
+
+
+
+# ---------- Faz 4: yemeği yaptım ----------
+class TariftenDusmeTesti(TestCase):
+    def setUp(self):
+        self.yumurta = Malzeme.objects.create(ad='yumurta', adet_gram=50)
+        self.domates = Malzeme.objects.create(ad='domates', adet_gram=120)
+        self.yag = Malzeme.objects.create(ad='zeytinyağı', varsayilan_birim='gram')
+
+        self.menemen = Tarif.objects.create(ad='Menemen', yapilis='...')
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=self.yumurta, miktar=2, birim='adet')
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=self.domates, miktar=2, birim='adet')
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=self.yag, miktar=10, birim='gram')
+
+    def _miktar(self, ad):
+        return StokKalemi.objects.get(malzeme__ad=ad).miktar
+
+    def test_basarili_dusme_miktarlar_tam_dogru(self):
+        stok.stoga_ekle('yumurta', 5, 'adet')
+        stok.stoga_ekle('domates', 3, 'adet')
+        stok.stoga_ekle('zeytinyağı', 250, 'gram')
+        self.assertEqual(stok.tariften_dus(self.menemen), (True, []))
+        self.assertEqual(self._miktar('yumurta'), 3)
+        self.assertEqual(self._miktar('domates'), 1)       # 3 - 2 = 1
+        self.assertEqual(self._miktar('zeytinyağı'), 240)
+
+    def test_adet_tarif_gram_stoktan_dogru_duser(self):
+        StokKalemi.objects.create(malzeme=self.yumurta, miktar=300, birim='gram')   # 6 yumurta
+        stok.stoga_ekle('domates', 2, 'adet')
+        stok.stoga_ekle('zeytinyağı', 10, 'gram')
+        basarili, eksikler = stok.tariften_dus(self.menemen)
+        self.assertTrue(basarili)
+        kalem = StokKalemi.objects.get(malzeme=self.yumurta)
+        self.assertEqual(kalem.birim, 'gram')
+        self.assertEqual(kalem.miktar, 200)   # 300 g - 2 adet x 50 g
+
+    def test_sifira_inen_kayit_silinir(self):
+        stok.stoga_ekle('yumurta', 2, 'adet')
+        stok.stoga_ekle('domates', 2, 'adet')
+        stok.stoga_ekle('zeytinyağı', 10, 'gram')
+        stok.tariften_dus(self.menemen)
+        self.assertEqual(StokKalemi.objects.count(), 0)
+
+    def test_eksik_varken_hicbir_stok_degismez(self):
+        stok.stoga_ekle('yumurta', 1, 'adet')        # 2 lazım: eksik
+        stok.stoga_ekle('domates', 3, 'adet')
+        stok.stoga_ekle('zeytinyağı', 250, 'gram')
+        once = list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar', 'birim'))
+
+        basarili, eksikler = stok.tariften_dus(self.menemen)
+
+        self.assertFalse(basarili)
+        self.assertEqual(eksikler[0]['ad'], 'yumurta')
+        self.assertEqual(eksikler[0]['eksik'], 1)
+        sonra = list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar', 'birim'))
+        self.assertEqual(once, sonra)
+
+    def test_gramaj_bilinmiyorsa_hata_ve_stok_degismez(self):
+        gizem = Malzeme.objects.create(ad='gizem', adet_gram=0)
+        TarifMalzemesi.objects.create(tarif=self.menemen, malzeme=gizem, miktar=1, birim='adet')
+        stok.stoga_ekle('yumurta', 5, 'adet')
+        with self.assertRaises(ValueError):
+            stok.tariften_dus(self.menemen)
+        self.assertEqual(self._miktar('yumurta'), 5)
+
+
+class YemegiYaptimSayfaTesti(TestCase):
+    fixtures = ['demo']
+
+    def setUp(self):
+        self.menemen = Tarif.objects.get(ad='Menemen')
+        self.adres = reverse('yemegi_yaptim', args=[self.menemen.pk])
+
+    def test_basarili_post_stoga_yonlendirir_ve_dusurur(self):
+        yanit = self.client.post(self.adres, follow=True)
+        self.assertRedirects(yanit, reverse('stok_sayfasi'))
+        self.assertContains(yanit, 'Afiyet olsun! Stok güncellendi.')
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='domates').miktar, 1)
+        self.assertFalse(StokKalemi.objects.filter(malzeme__ad='yumurta').exists())   # 2 - 2 = 0
+
+    def test_eksikken_post_eksikleri_gosterir_stok_degismez(self):
+        StokKalemi.objects.filter(malzeme__ad='yumurta').update(miktar=1)
+        once = list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar'))
+        yanit = self.client.post(self.adres)
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'eksik-listesi')
+        self.assertContains(yanit, 'Yumurta: 1 adet eksik')
+        self.assertEqual(once, list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar')))
+
+    def test_get_ile_stok_degismez(self):
+        once = list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar'))
+        self.client.get(self.adres)
+        self.assertEqual(once, list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar')))
+
+    def test_detayda_dugme_var(self):
+        self.assertContains(self.client.get(reverse('tarif_detay', args=[self.menemen.pk])), 'Yemeği yaptım')

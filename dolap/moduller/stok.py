@@ -1,8 +1,11 @@
 # Stok işlemleri: ekle, listele, güncelle, sil (ve malzeme bilgisini düzeltme).
-# Önemli fonksiyon: stoga_ekle (aynı malzeme varsa miktarı toplar, yeni kayıt açmaz).
+# Önemli fonksiyonlar: stoga_ekle (aynı malzeme varsa miktarı toplar, yeni kayıt açmaz)
+# ve tariften_dus (yemek yapılınca malzemeleri ya hep birlikte düşer ya hiç düşmez).
 # Hatalı giriş olursa ValueError fırlatır; mesajı Türkçedir, view kullanıcıya gösterir.
+from django.db import transaction
+
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
-from . import birimler
+from . import birimler, tarif_eslestirme
 
 GECERLI_BIRIMLER = [secenek[0] for secenek in BIRIM_SECENEKLERI]
 
@@ -71,3 +74,32 @@ def malzeme_guncelle(malzeme, adet_gram, kalori_100g):
 def stok_sil(kalem):
     """Stok kalemini siler (malzeme tanımı silinmez)."""
     kalem.delete()
+
+
+def tariften_dus(tarif):
+    """Tarifin malzemelerini stoktan düşer. Döndürür: (basarili_mi, eksikler).
+
+    1. Önce eksik var mı diye bakılır. Eksik varsa HİÇBİR şey değişmez: (False, eksikler).
+    2. Eksik yoksa hepsi tek bir transaction içinde düşülür: (True, []).
+       Bir hata olursa transaction tüm değişiklikleri geri alır.
+    Gramajı bilinmeyen malzeme varsa ValueError fırlatır (stok yine değişmez).
+    """
+    eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok_sozlugu())
+    if len(eksikler) > 0:
+        return (False, eksikler)
+
+    with transaction.atomic():
+        for tarif_malzemesi in tarif.malzemeler.select_related('malzeme'):
+            malzeme = tarif_malzemesi.malzeme
+            kalem = StokKalemi.objects.get(malzeme=malzeme)
+
+            # Tarifteki miktarı stoğun birimine çevir (örn. 2 adet yumurta -> 100 gram)
+            dusulecek = birimler.birime_cevir(malzeme, tarif_malzemesi.miktar, tarif_malzemesi.birim, kalem.birim)
+            kalan = round(kalem.miktar - dusulecek, 6)   # 0.30000000004 gibi kalıntıları temizle
+
+            if kalan <= tarif_eslestirme.PAY:
+                kalem.delete()   # bitti, stoktan çıkar
+            else:
+                kalem.miktar = kalan
+                kalem.save()
+    return (True, [])

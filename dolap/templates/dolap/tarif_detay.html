@@ -9,6 +9,14 @@
 <p class="oneri {% if yapilabilir %}var{% else %}yok{% endif %}">{{ oneri }}</p>
 {% endif %}
 
+{% if dusme_eksikleri %}
+<ul class="eksik-listesi">
+    {% for yazi in dusme_eksikleri %}
+    <li>{{ yazi }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
 <h2>Malzemeler</h2>
 <table>
     <tr>
@@ -36,5 +44,9 @@
 <h2>Yapılışı</h2>
 <p class="yapilis">{{ tarif.yapilis }}</p>
 
-<p><a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a></p>
+<form method="post" action="{% url 'yemegi_yaptim' tarif.pk %}" class="satir-ici">
+    {% csrf_token %}
+    <button type="submit" class="dugme">Yemeği yaptım</button>
+</form>
+<a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a>
 {% endblock %}

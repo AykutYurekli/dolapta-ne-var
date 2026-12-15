@@ -11,6 +11,7 @@ body {
     position: sticky;
     top: 0;
     display: flex;
+    flex-wrap: wrap;           /* dar ekranda menü alt satıra geçsin, sayfayı genişletmesin */
     align-items: center;
     gap: 24px;
     padding: 16px 32px;
@@ -112,13 +113,16 @@ input, select {
 /* Tarif kartları */
 .kartlar {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    /* min(280px, 100%): ekran 280px'den darsa kart ekran genişliğine iner, taşmaz */
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 20px;
     margin-bottom: 40px;
 }
 
 .kart {
     display: block;
+    min-width: 0;              /* uzun içerik kartı sütundan geniş yapmasın */
+    overflow-wrap: anywhere;   /* çok uzun kelimeler satıra sığmazsa bölünsün */
     padding: 20px;
     border-radius: 12px;
     background: white;
@@ -142,3 +146,14 @@ input, select {
 .yapilis { white-space: pre-line; line-height: 1.6; }
 
 .kart.gri { background: #eeeeee; border-left-color: #757575; }
+
+/* "Yemeği yaptım" başarısızsa eksikler */
+.eksik-listesi {
+    padding: 14px 18px 14px 40px;
+    border-radius: 8px;
+    background: #ffcdd2;
+    color: #b71c1c;
+    font-weight: bold;
+}
+
+.satir-ici { display: inline; }
