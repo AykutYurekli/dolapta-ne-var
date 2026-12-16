@@ -1,9 +1,19 @@
-# Testler: birimler.py ve stok.py (Faz 1). Çalıştırmak için: python manage.py test
+# Tüm testler. Çalıştırmak için: python manage.py test
+# Bölümler: birimler/stok (Faz 1), kalori (Faz 2), tarif eşleştirme (Faz 3), yemeği yaptım (Faz 4),
+# fotoğraftan ekleme (Faz 5). Gemini testleri gerçek API'yi ÇAĞIRMAZ; istemci unittest.mock ile taklit edilir.
+import os
+from io import StringIO
+from unittest import mock
+
+import cv2
+import numpy as np
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Malzeme, StokKalemi
-from .moduller import birimler, stok
+from .models import Malzeme, StokKalemi, Tarif, TarifMalzemesi, ad_gorunumu
+from .moduller import birimler, goruntu_isleme, kalori, stok, tanima_api, tarif_eslestirme
 
 
 class BirimlerTesti(TestCase):
@@ -104,8 +114,6 @@ class SayfaTesti(TestCase):
 
 
 # ---------- Faz 2: kalori ----------
-from .models import ad_gorunumu
-from .moduller import kalori
 
 
 class KaloriTesti(TestCase):
@@ -176,8 +184,6 @@ class AdGorunumuTesti(TestCase):
 
 
 # ---------- Faz 3: tarif önerisi ----------
-from .models import Tarif, TarifMalzemesi
-from .moduller import tarif_eslestirme
 
 
 class TarifEslestirmeTesti(TestCase):
@@ -326,7 +332,6 @@ class GramajBilinmiyorTesti(TestCase):
         self.assertContains(yanit, 'Gramaj bilinmiyor')
 
 
-
 # ---------- Faz 4: yemeği yaptım ----------
 class TariftenDusmeTesti(TestCase):
     def setUp(self):
@@ -424,14 +429,6 @@ class YemegiYaptimSayfaTesti(TestCase):
 
 
 # ---------- Faz 5: fotoğraftan ekleme (gerçek API ÇAĞRILMAZ) ----------
-import os
-from unittest import mock
-
-import cv2
-import numpy as np
-from django.core.files.uploadedfile import SimpleUploadedFile
-
-from .moduller import goruntu_isleme, tanima_api
 
 
 def _sahte_fotograf(genislik, yukseklik):
@@ -701,7 +698,6 @@ class BeklemeYazisiTesti(TestCase):
         self.assertContains(yanit, 'id="bekleme"')
 
 
-
 # ---------- 503/504'te yedek model ----------
 def _kodlu_hata(kod):
     """Gemini'nin 503/504 gibi hatalarını taklit eden sahte hata (HTTP kodu 'code' alanında)."""
@@ -787,7 +783,6 @@ class YedekModelTesti(TestCase):
         self.assertEqual(len(self._cagrilan_modeller(sahte_istemci)), 1)
 
 
-
 # ---------- Prompt'a bilinen malzeme adları ----------
 class BilinenAdlarTesti(TestCase):
     def test_prompt_bilinen_adlari_icerir(self):
@@ -827,3 +822,87 @@ class BilinenAdlarTesti(TestCase):
         dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(100, 100), content_type='image/png')
         yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
         self.assertContains(yanit, 'name="form-0-miktar" value="150.5"')
+
+
+# ---------- Telefondan kullanım ----------
+def _telefon_fotografi():
+    """iPhone/Android boyutunda (4032x3024) gürültülü JPEG üretir; gürültü iyi sıkışmadığı için dosya birkaç MB olur."""
+    uretec = np.random.default_rng(0)
+    resim = uretec.integers(0, 256, size=(3024, 4032, 3), dtype=np.uint8)
+    basarili, kodlanmis = cv2.imencode('.jpg', resim, [cv2.IMWRITE_JPEG_QUALITY, 95])
+    return kodlanmis.tobytes()
+
+
+SAHTE_HEIC = b'\x00\x00\x00\x18ftypheic' + b'\x00' * 200   # HEIC dosyasının baş baytları
+
+
+class TelefonFotografTesti(TestCase):
+    def test_heic_mi(self):
+        self.assertTrue(goruntu_isleme.heic_mi(SAHTE_HEIC))
+        self.assertTrue(goruntu_isleme.heic_mi(b'\x00\x00\x00\x18ftypmif1' + b'\x00' * 20))
+        self.assertFalse(goruntu_isleme.heic_mi(_sahte_fotograf(10, 10)))
+        self.assertFalse(goruntu_isleme.heic_mi(b'kisa'))
+
+    def test_heic_turkce_uyari_verir(self):
+        with self.assertRaises(ValueError) as hata:
+            goruntu_isleme.fotografi_hazirla(SAHTE_HEIC)
+        self.assertIn('HEIC', str(hata.exception))
+        self.assertIn('En Uyumlu', str(hata.exception))
+
+    def test_cok_buyuk_dosya_reddedilir(self):
+        cok_buyuk = b'\xff\xd8' + b'\x00' * (21 * 1024 * 1024)
+        with self.assertRaises(ValueError) as hata:
+            goruntu_isleme.fotografi_hazirla(cok_buyuk)
+        self.assertIn('çok büyük', str(hata.exception))
+
+    def test_telefon_fotografi_1024e_iner(self):
+        jpeg = goruntu_isleme.fotografi_hazirla(_telefon_fotografi())
+        resim = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        self.assertEqual((resim.shape[1], resim.shape[0]), (1024, 768))
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=SAHTE_TANIMA)
+    def test_buyuk_telefon_fotografi_sayfadan_islenir(self, sahte_tani):
+        baytlar = _telefon_fotografi()
+        self.assertGreater(len(baytlar), 3 * 1024 * 1024)   # gerçekten büyük (Django geçici dosyaya yazar)
+        dosya = SimpleUploadedFile('IMG_0001.jpg', baytlar, content_type='image/jpeg')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Onayla ve stoğa ekle')
+        self.assertLess(len(sahte_tani.call_args.args[0]), 1024 * 1024)   # Gemini'ye küçük JPEG gider
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=SAHTE_TANIMA)
+    def test_heic_sayfada_cokmez_uyari_gosterir(self, sahte_tani):
+        dosya = SimpleUploadedFile('IMG_0001.HEIC', SAHTE_HEIC, content_type='image/heic')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'HEIC formatında')
+        sahte_tani.assert_not_called()
+
+    def test_yukleme_alani_kamerayi_acar(self):
+        yanit = self.client.get(reverse('fotograftan_ekle'))
+        self.assertContains(yanit, 'accept="image/*"')
+        self.assertContains(yanit, 'capture="environment"')
+
+
+class TelefonErisimTesti(TestCase):
+    def test_yerel_ag_ip_adresiyle_acilir(self):
+        yanit = self.client.get(reverse('stok_sayfasi'), HTTP_HOST='192.168.1.35:8000')
+        self.assertEqual(yanit.status_code, 200)
+
+    def test_tablolar_telefon_etiketli(self):
+        stok.stoga_ekle('soğan', 2, 'adet')
+        yanit = self.client.get(reverse('stok_sayfasi'))
+        self.assertContains(yanit, 'class="duyarli"')
+        self.assertContains(yanit, 'data-etiket="Miktar"')
+
+    def test_telefon_adresi_komutu(self):
+        cikti = StringIO()
+        with mock.patch('dolap.management.commands.telefon_adresi.yerel_ip_bul', return_value='192.168.1.35'):
+            call_command('telefon_adresi', stdout=cikti)
+        self.assertIn('Telefondan aç: http://192.168.1.35:8000', cikti.getvalue())
+
+    def test_telefon_adresi_komutu_ag_yoksa_cokmez(self):
+        cikti = StringIO()
+        with mock.patch('dolap.management.commands.telefon_adresi.yerel_ip_bul', return_value=None):
+            call_command('telefon_adresi', stdout=cikti)
+        self.assertIn('bulunamadı', cikti.getvalue())

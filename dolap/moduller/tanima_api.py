@@ -25,9 +25,6 @@ YEDEGE_GECILEN_KODLAR = [503, 504]
 # İstek bu kadar saniyede cevap gelmezse iptal edilir.
 ZAMAN_ASIMI_SANIYE = 20
 
-# Modelin "düşünme" seviyesi: malzeme saymak için uzun düşünmeye gerek yok, en düşüğü seçiyoruz.
-# flash-lite modellerinde en düşük seviye "minimal", gemini-3.8-flash gibi flash modellerde "low".
-
 HATA_MESAJI = 'Görüntü tanıma şu an kullanılamıyor, malzemeleri elle ekleyebilirsin.'
 ZAMAN_ASIMI_MESAJI = (f'Görüntü tanıma {ZAMAN_ASIMI_SANIYE} saniyede cevap vermedi. '
                       'Biraz sonra tekrar deneyebilir ya da malzemeleri elle ekleyebilirsin.')
@@ -73,7 +70,10 @@ def zaman_asimi_mi(hata):
 
 
 def dusunme_seviyesi(model):
-    """Modelin desteklediği en düşük düşünme seviyesi: flash-lite ise minimal, değilse low."""
+    """Modelin desteklediği en düşük düşünme seviyesi: flash-lite ise minimal, değilse low.
+
+    Malzeme saymak için uzun düşünmeye gerek yok; düşük seviye cevabı hızlandırır.
+    """
     if 'flash-lite' in model:
         return types.ThinkingLevel.MINIMAL
     return types.ThinkingLevel.LOW

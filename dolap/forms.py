@@ -1,4 +1,4 @@
-# Formlar: stoğa elle ekleme ve düzenleme.
+# Formlar: stoğa elle ekleme, düzenleme, fotoğraf yükleme ve fotoğraftan gelen tahminleri onaylama.
 from django import forms
 
 from .models import BIRIM_SECENEKLERI
@@ -12,10 +12,14 @@ class StokEkleForm(forms.Form):
 
 
 class FotografForm(forms.Form):
-    """Tezgâh fotoğrafı yükleme formu."""
+    """Tezgâh fotoğrafı yükleme formu.
+
+    accept="image/*": sadece resim seçilebilir.
+    capture="environment": telefonda düğmeye basınca arka kamera açılır (bilgisayarda etkisi yok).
+    """
     fotograf = forms.FileField(
         label='Fotoğraf',
-        widget=forms.ClearableFileInput(attrs={'accept': 'image/*'}),
+        widget=forms.FileInput(attrs={'accept': 'image/*', 'capture': 'environment'}),
     )
 
 

@@ -1,5 +1,6 @@
-# Veri modelleri: Malzeme (ne olduğu) ve StokKalemi (elimizde ne kadar var).
-# Tarif modelleri Faz 3'te eklenecek.
+# Veri modelleri: Malzeme (ne olduğu), StokKalemi (elimizde ne kadar var),
+# Tarif ve TarifMalzemesi (bir yemek için hangi malzemeden ne kadar gerekir).
+# ad_duzenle / ad_gorunumu: malzeme adını kaydederken küçük harfe, gösterirken baş harfi büyüğe çevirir.
 from django.db import models
 
 BIRIM_SECENEKLERI = [

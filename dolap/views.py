@@ -46,7 +46,7 @@ def stok_ekle(request):
 
 
 def stok_duzenle(request, pk):
-    """Bir stok kaleminin miktarını ve birimini düzenler."""
+    """Stok kaleminin miktarını/birimini ve malzemenin adet gramını/kalorisini düzenler."""
     kalem = get_object_or_404(StokKalemi, pk=pk)
     if request.method == 'POST':
         form = StokDuzenleForm(request.POST)

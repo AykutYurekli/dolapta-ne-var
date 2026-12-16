@@ -13,8 +13,8 @@ Alttaki boş satırlara eksik malzemeleri yazabilirsin. <strong>Henüz hiçbir �
 <form method="post" action="{% url 'fotograf_onayla' %}">
     {% csrf_token %}
     {{ formset.management_form }}
-    <table class="onay-tablosu">
-        <tr>
+    <table class="onay-tablosu duyarli">
+        <tr class="baslik-satiri">
             <th>Malzeme</th>
             <th>Miktar</th>
             <th>Birim</th>
@@ -22,10 +22,10 @@ Alttaki boş satırlara eksik malzemeleri yazabilirsin. <strong>Henüz hiçbir �
         </tr>
         {% for form in formset %}
         <tr>
-            <td>{{ form.ad }}{{ form.ad.errors }}</td>
-            <td>{{ form.miktar }}{{ form.miktar.errors }}</td>
-            <td>{{ form.birim }}</td>
-            <td>{{ form.ekle }}</td>
+            <td data-etiket="Malzeme">{{ form.ad }}{{ form.ad.errors }}</td>
+            <td data-etiket="Miktar">{{ form.miktar }}{{ form.miktar.errors }}</td>
+            <td data-etiket="Birim">{{ form.birim }}</td>
+            <td data-etiket="Ekle">{{ form.ekle }}</td>
         </tr>
         {% endfor %}
     </table>

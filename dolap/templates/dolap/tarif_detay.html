@@ -18,17 +18,17 @@
 {% endif %}
 
 <h2>Malzemeler</h2>
-<table>
-    <tr>
+<table class="duyarli">
+    <tr class="baslik-satiri">
         <th>Malzeme</th>
         <th>Gereken</th>
         <th>Stokta</th>
     </tr>
     {% for satir in satirlar %}
     <tr>
-        <td>{{ satir.ad }}</td>
-        <td>{{ satir.miktar }}</td>
-        <td>
+        <td data-etiket="Malzeme" class="satir-adi">{{ satir.ad }}</td>
+        <td data-etiket="Gereken">{{ satir.miktar }}</td>
+        <td data-etiket="Stokta">
             {% if hata %}
                 —
             {% elif satir.var %}

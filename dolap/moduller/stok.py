@@ -7,7 +7,10 @@ from django.db import transaction
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
 from . import birimler, tarif_eslestirme
 
-GECERLI_BIRIMLER = [secenek[0] for secenek in BIRIM_SECENEKLERI]
+# Geçerli birim adları: BIRIM_SECENEKLERI içindeki her çiftin ilk elemanı ('adet', 'gram')
+GECERLI_BIRIMLER = []
+for secenek in BIRIM_SECENEKLERI:
+    GECERLI_BIRIMLER.append(secenek[0])
 
 
 def _kontrol_et(miktar, birim):
@@ -25,6 +28,7 @@ def stoga_ekle(malzeme_adi, miktar, birim):
     if ad == '':
         raise ValueError('Malzeme adı boş olamaz.')
 
+    # Malzeme tanımlı değilse oluştur (adet gramı ve kalorisi 0 kalır, sonra düzenlenebilir)
     malzeme, yeni_mi = Malzeme.objects.get_or_create(ad=ad, defaults={'varsayilan_birim': birim})
 
     try:

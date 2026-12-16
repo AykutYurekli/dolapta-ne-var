@@ -188,3 +188,141 @@ input, select {
     background: #9e9e9e;
     cursor: wait;
 }
+
+/* ------------------------------------------------------------------
+   Telefon uyumu
+   ------------------------------------------------------------------ */
+
+/* Düğmeler her ekranda parmakla basılacak kadar büyük olsun (en az 48 piksel). */
+.dugme {
+    min-height: 48px;
+    box-sizing: border-box;
+    line-height: 28px;
+    vertical-align: middle;
+}
+
+.dugme.kucuk { min-height: 44px; }
+
+/* Fotoğraf seçme alanı büyük olsun */
+input[type="file"] {
+    max-width: 100%;
+    padding: 12px;
+    border: 2px dashed #2e7d32;
+    border-radius: 8px;
+    background: white;
+}
+
+/* Ekran 700 pikselden darsa (telefon) */
+@media (max-width: 700px) {
+    body { font-size: 18px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 24px; }
+
+    .icerik {
+        margin: 20px auto;
+        padding: 0 14px;
+    }
+
+    /* Menü: alt alta, her bağlantı geniş bir dokunma alanı */
+    .menu {
+        position: static;      /* üstte sabit kalırsa telefonda ekranın yarısını kaplar */
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 14px;
+    }
+
+    .menu a {
+        display: block;
+        padding: 12px 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .menu .logo {
+        margin-right: 0;
+        font-size: 24px;
+        border-top: none;
+    }
+
+    /* Tablolar kart görünümüne geçer: her satır bir kutu, her hücre "Etiket: değer" */
+    table.duyarli,
+    table.duyarli tbody,
+    table.duyarli tr,
+    table.duyarli td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    table.duyarli { background: none; }
+
+    table.duyarli .baslik-satiri { display: none; }
+
+    table.duyarli tr {
+        margin-bottom: 14px;
+        padding: 6px 0;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    table.duyarli td {
+        padding: 6px 14px;
+        border-bottom: none;
+        overflow-wrap: anywhere;
+    }
+
+    /* Hücrenin başına sütun adını yaz (şablondaki data-etiket'ten gelir) */
+    table.duyarli td[data-etiket]::before {
+        content: attr(data-etiket) ": ";
+        font-weight: bold;
+        color: #555;
+    }
+
+    /* Malzeme adı kartın başlığı gibi dursun, önüne etiket yazılmasın */
+    table.duyarli td.satir-adi {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    table.duyarli td.satir-adi::before { content: none; }
+
+    table.duyarli tr.toplam { background: #e8f5e9; }
+
+    /* Düzenle / Sil düğmeleri yan yana, ikisi de yarım genişlik */
+    table.duyarli td.islemler {
+        display: flex;
+        gap: 10px;
+        padding-top: 10px;
+    }
+
+    table.duyarli td.islemler .dugme {
+        flex: 1;
+        margin-bottom: 0;
+        text-align: center;
+    }
+
+    /* Onay tablosundaki kutular tam genişlik */
+    .onay-tablosu select { width: 100%; }
+
+    /* Form alanları ekran genişliğinde (onay kutuları hariç) */
+    input:not([type="checkbox"]),
+    select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Sayfa altındaki ana düğmeler alt alta, tam genişlik */
+    .dugme {
+        display: block;
+        width: 100%;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .dugme.kucuk { display: inline-block; width: auto; }
+
+    .satir-ici { display: block; }
+
+    .onizleme { max-height: 300px; }
+}

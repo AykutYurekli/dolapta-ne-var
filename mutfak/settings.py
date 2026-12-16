@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -30,7 +31,15 @@ SECRET_KEY = 'django-insecure-cs8iu=49rubhra$*hf_j&7^-fxk3b77a%t_m0r7-q(v$b@1+*^
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+# Sunucuya hangi adreslerle girilebileceği. .env içinde virgülle yazılır, örn.
+# ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.35
+# Boşsa "*" kullanılır: telefon aynı Wi-Fi'dan bilgisayarın IP adresiyle girebilsin diye.
 ALLOWED_HOSTS = []
+for adres in os.getenv('ALLOWED_HOSTS', '').split(','):
+    if adres.strip():
+        ALLOWED_HOSTS.append(adres.strip())
+if len(ALLOWED_HOSTS) == 0:
+    ALLOWED_HOSTS = ['*']
 
 
 # Application definition
