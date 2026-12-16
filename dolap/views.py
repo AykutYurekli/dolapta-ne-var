@@ -6,12 +6,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
 from .models import StokKalemi, Tarif, ad_gorunumu
-from .moduller import birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama, tarif_eslestirme
+from .moduller import (birimler, emoji, goruntu_isleme, kalori, malzeme_listesi, ozet, qr, stok, tanima_api,
+                       tarif_arama, tarif_eslestirme)
 
 
 def ana_sayfa(request):
     """Karşılama sayfası: özet kartları ve şu an yapılabilen ilk 3 tarif."""
-    return render(request, 'dolap/ana_sayfa.html', {'ozet': ozet.ana_sayfa_ozeti()})
+    return render(request, 'dolap/ana_sayfa.html', {
+        'ozet': ozet.ana_sayfa_ozeti(),
+        'telefon': qr.telefon_karti(),
+    })
 
 
 def stok_sayfasi(request):
@@ -23,7 +27,7 @@ def stok_sayfasi(request):
             'kalem': kalem,
             'ad': ad_gorunumu(kalem.malzeme.ad),
             'emoji': emoji.malzeme_emojisi(kalem.malzeme.ad),
-            'miktar': birimler.sayi_yazisi(kalem.miktar),
+            'miktar': birimler.miktar_yazisi(kalem.miktar, kalem.birim),
             'kcal': kalori.tahmini_kalori(kalem.malzeme, kalem.miktar, kalem.birim),
         })
     toplam = kalori.toplam_kalori(kalemler)
@@ -43,30 +47,44 @@ def stok_ekle(request):
                 messages.error(request, str(hata))
     else:
         form = StokEkleForm(initial={'birim': 'adet'})
-    return render(request, 'dolap/stok_form.html', {'form': form, 'baslik': 'Stoğa malzeme ekle'})
+    return _stok_formu_goster(request, form, 'Stoğa malzeme ekle')
+
+
+def _stok_formu_goster(request, form, baslik):
+    """Ekleme/düzenleme formunu malzeme önerileriyle birlikte gösterir."""
+    return render(request, 'dolap/stok_form.html', {
+        'form': form, 'baslik': baslik, 'oneriler': malzeme_listesi.oneriler(),
+    })
 
 
 def stok_duzenle(request, pk):
-    """Stok kaleminin miktarını/birimini ve malzemenin adet gramını/kalorisini düzenler."""
+    """Stok kaleminin malzemesini/miktarını/birimini ve malzemenin adet gramını/kalorisini düzenler."""
     kalem = get_object_or_404(StokKalemi, pk=pk)
     if request.method == 'POST':
         form = StokDuzenleForm(request.POST)
         if form.is_valid():
             try:
+                yeni_malzeme = form.cleaned_data['ad']
+                if yeni_malzeme != kalem.malzeme:
+                    # Formdaki gram/kalori eski malzemeye aitti; yeni malzemeye yazılmaz
+                    stok.stok_malzemesini_degistir(kalem, yeni_malzeme)
+                else:
+                    stok.malzeme_guncelle(kalem.malzeme, form.cleaned_data['adet_gram'],
+                                          form.cleaned_data['kalori_100g'])
                 stok.stok_guncelle(kalem, form.cleaned_data['miktar'], form.cleaned_data['birim'])
-                stok.malzeme_guncelle(kalem.malzeme, form.cleaned_data['adet_gram'], form.cleaned_data['kalori_100g'])
                 messages.success(request, 'Stok güncellendi.')
                 return redirect('stok_sayfasi')
             except ValueError as hata:
                 messages.error(request, str(hata))
     else:
         form = StokDuzenleForm(initial={
+            'ad': ad_gorunumu(kalem.malzeme.ad),
             'miktar': kalem.miktar,
             'birim': kalem.birim,
             'adet_gram': kalem.malzeme.adet_gram,
             'kalori_100g': kalem.malzeme.kalori_100g,
         })
-    return render(request, 'dolap/stok_form.html', {'form': form, 'baslik': ad_gorunumu(kalem.malzeme.ad) + ' — düzenle'})
+    return _stok_formu_goster(request, form, ad_gorunumu(kalem.malzeme.ad) + ' — düzenle')
 
 
 def stok_sil(request, pk):
@@ -233,6 +251,7 @@ def fotograftan_ekle(request):
 
     return render(request, 'dolap/fotograf_onay.html', {
         'formset': OnayFormSeti(initial=baslangic_satirlari),
+        'oneriler': malzeme_listesi.oneriler(),
         'onizleme': base64.b64encode(jpeg).decode('ascii'),
     })
 
@@ -245,6 +264,13 @@ def _fotograf_formu_goster(request, form):
     })
 
 
+def _onay_tablosu_goster(request, formset):
+    """Onay tablosunu hatalarıyla birlikte yeniden gösterir."""
+    return render(request, 'dolap/fotograf_onay.html', {
+        'formset': formset, 'oneriler': malzeme_listesi.oneriler(),
+    })
+
+
 def fotograf_onayla(request):
     """POST: kullanıcının düzelttiği tabloyu okur, "Ekle" işaretli satırları stoğa ekler."""
     if request.method != 'POST':
@@ -253,7 +279,7 @@ def fotograf_onayla(request):
     formset = OnayFormSeti(request.POST)
     if not formset.is_valid():
         messages.error(request, 'Tabloda hatalı satırlar var, lütfen düzelt.')
-        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+        return _onay_tablosu_goster(request, formset)
 
     eklenecekler = []
     for form in formset:
@@ -264,13 +290,13 @@ def fotograf_onayla(request):
 
     if len(eklenecekler) == 0:
         messages.warning(request, 'Eklenecek malzeme yok.')
-        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+        return _onay_tablosu_goster(request, formset)
 
     try:
         sayi = stok.coklu_stoga_ekle(eklenecekler)
     except ValueError as hata:
         messages.error(request, 'Hiçbir malzeme eklenmedi. ' + str(hata))
-        return render(request, 'dolap/fotograf_onay.html', {'formset': formset})
+        return _onay_tablosu_goster(request, formset)
 
     messages.success(request, f'{sayi} malzeme stoğa eklendi.')
     return redirect('stok_sayfasi')

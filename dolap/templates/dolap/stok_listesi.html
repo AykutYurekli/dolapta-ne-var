@@ -12,7 +12,6 @@
     <tr class="baslik-satiri">
         <th>Malzeme</th>
         <th>Miktar</th>
-        <th>Birim</th>
         <th>Tahmini kcal</th>
         <th></th>
     </tr>
@@ -20,7 +19,6 @@
     <tr>
         <td data-etiket="Malzeme" class="satir-adi"><span class="emoji">{{ satir.emoji }}</span> {{ satir.ad }}</td>
         <td data-etiket="Miktar">{{ satir.miktar }}</td>
-        <td data-etiket="Birim">{{ satir.kalem.birim }}</td>
         <td data-etiket="Tahmini kcal">{% if satir.kcal is None %}veri yok{% else %}{{ satir.kcal }} kcal{% endif %}</td>
         <td class="islemler">
             <a class="dugme kucuk" href="{% url 'stok_duzenle' satir.kalem.pk %}">Düzenle</a>
@@ -29,7 +27,7 @@
     </tr>
     {% endfor %}
     <tr class="toplam">
-        <td colspan="3" class="satir-adi">Toplam tahmini kalori</td>
+        <td colspan="2" class="satir-adi">Toplam tahmini kalori</td>
         <td colspan="2" data-etiket="Toplam">{{ toplam_kcal }} kcal</td>
     </tr>
 </table>

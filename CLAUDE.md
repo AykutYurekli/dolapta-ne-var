@@ -23,6 +23,8 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi için dönem projesi. Kullan
 
 Ek paket ekleme. Gerçekten gerekirse önce kullanıcıya sor ve `requirements.txt` dosyasını güncelle.
 
+İstisna (kullanıcı onayladı): `qrcode`, ana sayfadaki "Telefonunla aç" QR kodu için. Sadece SVG çıktısı kullanılır; Pillow eklenmez.
+
 ## Klasör yapısı (hedef)
 
 ```

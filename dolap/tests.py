@@ -19,7 +19,8 @@ from django.urls import reverse
 
 from .models import KATEGORI_SECENEKLERI, Malzeme, StokKalemi, Tarif, TarifMalzemesi, ad_gorunumu
 from .moduller import (birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama,
-                       tarif_eslestirme, vikipedi)
+                       tarif_eslestirme, vikipedi,
+                       malzeme_listesi, qr)
 
 
 class BirimlerTesti(TestCase):
@@ -47,6 +48,8 @@ class BirimlerTesti(TestCase):
 
 
 class StokTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_elle_ekleme(self):
         stok.stoga_ekle('Soğan', 1, 'adet')
         kalem = StokKalemi.objects.get()
@@ -64,7 +67,6 @@ class StokTesti(TestCase):
         self.assertEqual(StokKalemi.objects.get().miktar, 3)
 
     def test_farkli_birim_stogun_birimine_cevrilir(self):
-        Malzeme.objects.create(ad='yumurta', varsayilan_birim='adet', adet_gram=50)
         stok.stoga_ekle('yumurta', 2, 'adet')
         stok.stoga_ekle('yumurta', 100, 'gram')   # 100 g = 2 adet
         kalem = StokKalemi.objects.get()
@@ -101,6 +103,8 @@ class StokTesti(TestCase):
 
 
 class SayfaTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_stok_sayfasi_aciliyor(self):
         stok.stoga_ekle('soğan', 2, 'adet')
         yanit = self.client.get(reverse('stok_sayfasi'))
@@ -155,8 +159,9 @@ class KaloriTesti(TestCase):
 
 
 class KaloriSayfaTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_stok_sayfasinda_kcal_ve_toplam(self):
-        Malzeme.objects.create(ad='yumurta', adet_gram=50, kalori_100g=143)
         stok.stoga_ekle('yumurta', 2, 'adet')
         yanit = self.client.get(reverse('stok_sayfasi'))
         self.assertContains(yanit, 'Tahmini kcal')
@@ -164,13 +169,14 @@ class KaloriSayfaTesti(TestCase):
         self.assertContains(yanit, 'Toplam tahmini kalori')
 
     def test_veri_yok_yazar(self):
+        Malzeme.objects.create(ad='gizem')
         stok.stoga_ekle('gizem', 1, 'adet')
         self.assertContains(self.client.get(reverse('stok_sayfasi')), 'veri yok')
 
     def test_duzenleme_malzeme_bilgisini_degistirir(self):
         kalem = stok.stoga_ekle('yumurta', 2, 'adet')
         self.client.post(reverse('stok_duzenle', args=[kalem.pk]),
-                         {'miktar': '3', 'birim': 'adet', 'adet_gram': '60', 'kalori_100g': '150'})
+                         {'ad': 'Yumurta', 'miktar': '3', 'birim': 'adet', 'adet_gram': '60', 'kalori_100g': '150'})
         kalem.refresh_from_db()
         self.assertEqual(kalem.miktar, 3)
         self.assertEqual(kalem.malzeme.adet_gram, 60)
@@ -178,6 +184,8 @@ class KaloriSayfaTesti(TestCase):
 
 
 class AdGorunumuTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_bas_harf_buyur(self):
         self.assertEqual(ad_gorunumu('domates'), 'Domates')
         self.assertEqual(ad_gorunumu('ışık'), 'Işık')
@@ -186,7 +194,7 @@ class AdGorunumuTesti(TestCase):
     def test_liste_buyuk_harfli_gosterir_veritabani_kucuk_kalir(self):
         stok.stoga_ekle('domates', 1, 'adet')
         self.assertContains(self.client.get(reverse('stok_sayfasi')), 'Domates')
-        self.assertEqual(Malzeme.objects.get().ad, 'domates')
+        self.assertEqual(StokKalemi.objects.get().malzeme.ad, 'domates')
 
 
 # ---------- Faz 3: tarif önerisi ----------
@@ -284,7 +292,7 @@ class TarifEslestirmeTesti(TestCase):
 
 
 class TarifSayfaTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def test_demo_stokla_menemen_yapilabilir(self):
         yanit = self.client.get(reverse('tarifler_sayfasi'))
@@ -310,7 +318,7 @@ class TarifSayfaTesti(TestCase):
 
 class GramajBilinmiyorTesti(TestCase):
     """Adetli malzemenin gramı bilinmiyorsa sayfa çökmemeli, sadece o tarif uyarı göstermeli."""
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def setUp(self):
         gizem = Malzeme.objects.create(ad='gizem', adet_gram=0)   # 1 adetin gramı bilinmiyor
@@ -403,7 +411,7 @@ class TariftenDusmeTesti(TestCase):
 
 
 class YemegiYaptimSayfaTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def setUp(self):
         self.menemen = Tarif.objects.get(ad='Menemen')
@@ -608,6 +616,8 @@ def _onay_verisi(satirlar):
 
 
 class FotografAkisTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def _yukle(self):
         dosya = SimpleUploadedFile('tezgah.png', _sahte_fotograf(3000, 2000), content_type='image/png')
         return self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
@@ -652,7 +662,6 @@ class FotografAkisTesti(TestCase):
         self.assertEqual(StokKalemi.objects.count(), 0)
 
     def test_bir_satir_hataliysa_hicbiri_eklenmez(self):
-        Malzeme.objects.create(ad='peynir', varsayilan_birim='gram')
         stok.stoga_ekle('peynir', 200, 'gram')
         veri = _onay_verisi([('soğan', '2', 'adet', True), ('peynir', '1', 'adet', True)])
         yanit = self.client.post(reverse('fotograf_onayla'), veri)
@@ -670,6 +679,8 @@ class FotografAkisTesti(TestCase):
 
 @mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
 class AnahtarYokTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_sayfa_uyariyla_acilir(self):
         yanit = self.client.get(reverse('fotograftan_ekle'))
         self.assertEqual(yanit.status_code, 200)
@@ -891,6 +902,8 @@ class TelefonFotografTesti(TestCase):
 
 
 class TelefonErisimTesti(TestCase):
+    fixtures = ['malzemeler']
+
     def test_yerel_ag_ip_adresiyle_acilir(self):
         yanit = self.client.get(reverse('stok_sayfasi'), HTTP_HOST='192.168.1.35:8000')
         self.assertEqual(yanit.status_code, 200)
@@ -978,7 +991,7 @@ class AnaSayfaOzetiTesti(TestCase):
 
 
 class AnaSayfaTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def test_karsilama_ve_kartlar(self):
         yanit = self.client.get(reverse('ana_sayfa'))
@@ -1300,7 +1313,7 @@ class FotografIndirKomutuTesti(TestCase):
 
 
 class TarifFotografiSayfaTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def setUp(self):
         self.menemen = Tarif.objects.get(ad='Menemen')
@@ -1333,7 +1346,7 @@ class TarifFotografiSayfaTesti(TestCase):
 
 # ---------- Genişletilmiş demo verisi, kategori, arama ----------
 class DemoVerisiTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def test_31_tarif_ve_her_kategoride_tarif_var(self):
         self.assertEqual(Tarif.objects.count(), 31)
@@ -1370,7 +1383,7 @@ class DemoVerisiTesti(TestCase):
 
 
 class TarifAramaTesti(TestCase):
-    fixtures = ['demo']
+    fixtures = ['malzemeler', 'demo']
 
     def _adlar(self, **parametreler):
         yanit = self.client.get(reverse('tarifler_sayfasi'), parametreler)
@@ -1418,3 +1431,102 @@ class TarifAramaTesti(TestCase):
         tarifler = list(Tarif.objects.prefetch_related('malzemeler__malzeme'))
         self.assertEqual(len(tarif_arama.tarifleri_filtrele(tarifler)), 31)
         self.assertEqual([t.ad for t in tarif_arama.tarifleri_filtrele(tarifler, 'pırasa')], ['Zeytinyağlı Pırasa'])
+
+
+# ---------- Malzeme listesi: serbest metin yok ----------
+class MalzemeListesiTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_liste_dolu_ve_demo_malzemeleri_icinde(self):
+        self.assertGreaterEqual(Malzeme.objects.count(), 150)
+        for malzeme in Malzeme.objects.all():
+            self.assertGreater(malzeme.kalori_100g, 0, malzeme.ad)
+            if malzeme.varsayilan_birim == 'adet':
+                self.assertGreater(malzeme.adet_gram, 0, malzeme.ad)
+
+    def test_sadelestirilmis_adlar_cakismaz(self):
+        adlar = [malzeme_listesi.sadelestir(x.ad) for x in Malzeme.objects.all()]
+        self.assertEqual(len(adlar), len(set(adlar)))
+
+    def test_turkce_karakter_ve_buyuk_harf_farki(self):
+        for yazilan in ['sogan', 'SOĞAN', '  Soğan ']:
+            self.assertEqual(malzeme_listesi.malzeme_bul(yazilan).ad, 'soğan')
+        self.assertEqual(malzeme_listesi.malzeme_bul('INCIR').ad, 'incir')
+        self.assertIsNone(malzeme_listesi.malzeme_bul('kapak'))
+
+    def test_sogan_yazinca_stoktaki_sogana_eklenir(self):
+        stok.stoga_ekle('sogan', 1, 'adet')
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='soğan').miktar, 3)
+
+    def test_listede_olmayan_ad_kaydedilmez(self):
+        sayi = Malzeme.objects.count()
+        yanit = self.client.post(reverse('stok_ekle'), {'ad': 'kapak', 'miktar': '1', 'birim': 'adet'})
+        self.assertContains(yanit, 'malzeme listesinde yok. Listeden bir malzeme seç.')
+        self.assertEqual(Malzeme.objects.count(), sayi)
+        with self.assertRaises(ValueError):
+            stok.stoga_ekle('kapak', 1, 'adet')
+
+    def test_formlarda_oneri_listesi(self):
+        kalem = StokKalemi.objects.first()
+        for adres in [reverse('stok_ekle'), reverse('stok_duzenle', args=[kalem.pk])]:
+            yanit = self.client.get(adres)
+            self.assertContains(yanit, 'list="malzeme-listesi"')
+            self.assertContains(yanit, '<option value="Soğan">sogan</option>')
+
+    def _duzenle(self, kalem, ad):
+        return self.client.post(reverse('stok_duzenle', args=[kalem.pk]), {
+            'ad': ad, 'miktar': '2', 'birim': 'adet', 'adet_gram': '999', 'kalori_100g': '999'})
+
+    def test_duzenlemede_malzeme_degisince_yeni_malzemenin_bilgisi_korunur(self):
+        kalem = StokKalemi.objects.get(malzeme__ad='soğan')
+        self._duzenle(kalem, 'elma')
+        kalem.refresh_from_db()
+        self.assertEqual(kalem.malzeme.ad, 'elma')
+        self.assertEqual(kalem.malzeme.adet_gram, 180)   # formdaki 999 yazılmadı
+
+    def test_duzenlemede_zaten_stoktaki_ya_da_bilinmeyen_ad_reddedilir(self):
+        kalem = StokKalemi.objects.get(malzeme__ad='soğan')
+        self.assertContains(self._duzenle(kalem, 'domates'), 'zaten stokta')
+        self.assertContains(self._duzenle(kalem, 'kapak'), 'malzeme listesinde yok')
+        kalem.refresh_from_db()
+        self.assertEqual(kalem.malzeme.ad, 'soğan')
+
+    @mock.patch('dolap.moduller.tanima_api.malzemeleri_tani', return_value=[
+        {'ad': 'domates', 'miktar': 1, 'birim': 'adet'}, {'ad': 'kapak', 'miktar': 1, 'birim': 'adet'}])
+    def test_fotografta_listede_olmayan_satir_kirmizi(self, sahte_tani):
+        dosya = SimpleUploadedFile('a.png', _sahte_fotograf(100, 100), content_type='image/png')
+        yanit = self.client.post(reverse('fotograftan_ekle'), {'fotograf': dosya})
+        self.assertContains(yanit, '<tr class="listede-yok">', count=1)
+        self.assertEqual(len(sahte_tani.call_args.args[1]), Malzeme.objects.count())
+
+    def test_onayda_listede_olmayan_ad_eklenmez(self):
+        onceki = StokKalemi.objects.get(malzeme__ad='domates').miktar
+        veri = _onay_verisi([('domates', '1', 'adet', True), ('kapak', '1', 'adet', True)])
+        yanit = self.client.post(reverse('fotograf_onayla'), veri)
+        self.assertContains(yanit, 'malzeme listesinde yok')
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='domates').miktar, onceki)
+        veri = _onay_verisi([('domates', '1', 'adet', True), ('kapak', '1', 'adet', False)])
+        self.client.post(reverse('fotograf_onayla'), veri)
+        self.assertEqual(StokKalemi.objects.get(malzeme__ad='domates').miktar, onceki + 1)
+
+    def test_stok_tablosunda_tek_miktar_sutunu(self):
+        yanit = self.client.get(reverse('stok_sayfasi'))
+        self.assertContains(yanit, '2 adet')
+        self.assertContains(yanit, '500 g')
+        self.assertNotContains(yanit, '<th>Birim</th>')
+
+
+class TelefonKartiTesti(TestCase):
+    @mock.patch('dolap.moduller.qr.yerel_ip_bul', return_value='192.168.1.35')
+    def test_kartta_adres_ve_svg_qr(self, sahte):
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertContains(yanit, 'Telefonunla aç')
+        self.assertContains(yanit, 'http://192.168.1.35:8000')
+        self.assertContains(yanit, '<svg')
+
+    @mock.patch('dolap.moduller.qr.yerel_ip_bul', return_value=None)
+    def test_ip_yoksa_kart_yok_sayfa_cokmez(self, sahte):
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertNotContains(yanit, 'Telefonunla aç')
+        self.assertIsNone(qr.telefon_karti())

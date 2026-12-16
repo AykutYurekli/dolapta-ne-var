@@ -26,10 +26,12 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi dönem projesidir.
 | Modül | Görevi |
 |---|---|
 | `birimler.py` | Adet ↔ gram dönüşümünü yapar (dönüşüm sadece burada yazılır) ve miktarı okunaklı yazar ("2 adet", "150.5 g"). |
+| `malzeme_listesi.py` | Yazılan adı malzeme listesinde bulur (büyük/küçük harf ve Türkçe karakter farkı önemsiz), form önerilerini hazırlar. |
 | `stok.py` | Stoğa ekler, listeler, günceller, siler; "Yemeği yaptım"da malzemeleri ya hep birlikte ya hiç düşmez. |
 | `kalori.py` | Miktarı grama çevirip 100 g kalorisiyle çarparak tahmini kcal hesaplar. |
 | `tarif_eslestirme.py` | Tarifi stokla karşılaştırır, eksikleri bulur, tarifleri sıralar ve öneri cümlesini kurar. |
 | `goruntu_isleme.py` | OpenCV ile fotoğrafı okur, uzun kenarı en fazla 1024 piksele küçültür ve JPEG'e çevirir. |
+| `qr.py` | Ana sayfadaki "Telefonunla aç" kartı için yerel adresi ve SVG QR kodunu hazırlar. |
 | `ozet.py` | Ana sayfadaki 4 özet kartının sayılarını ve yapılabilen ilk 3 tarifi hazırlar. |
 | `vikipedi.py` | Tarif fotoğrafını Vikipedi API'sinden bulur (önce Türkçe, sonra İngilizce), lisansını alır, kaynak tablosunu yazar. |
 | `emoji.py` | Malzeme ve tarif adına göre emoji seçer (🍅 🥚 🧅 🧀; bilinmeyen malzemede 🥫). |
@@ -88,9 +90,12 @@ Windows: `copy .env.example .env`  Mac / Linux: `cp .env.example .env`
 **6. Veritabanını hazırla ve demo verisini yükle**
 ```
 python manage.py migrate
+python manage.py loaddata malzemeler
 python manage.py loaddata demo
 ```
-Demo verisi: 42 malzeme (kalori ve adet gramlarıyla), 8 stok kaydı ve 7 kategoride 31 tarif.
+`malzemeler` yaygın Türk mutfağı malzemelerinin listesidir (kalori ve adet gramlarıyla) ve `demo`dan **önce** yüklenir. Stoğa sadece bu listedeki malzemeler eklenebilir; yeni malzeme yalnızca admin panelinden eklenir. Tekrar yüklemek, admin'de ya da düzenleme ekranında değiştirdiğin gram/kalori değerlerini eski hâline döndürür.
+
+Demo verisi: 8 stok kaydı ve 7 kategoride 31 tarif.
 
 **7. Sunucuyu başlat**
 ```
@@ -156,7 +161,7 @@ Başlamadan önce `python manage.py loaddata demo` ile stoğu demo hâline dönd
 python manage.py test
 ```
 
-167 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
+180 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
 
 | Alan | Test sayısı | Neyi doğrular |
 |---|---|---|
@@ -167,6 +172,7 @@ python manage.py test
 | Görüntü işleme | 6 | 3000×2000 → 1024×683 küçültme, oranın korunması, JPEG çıktı, bozuk/boş dosyada hata |
 | Gemini modülü (mock) | 28 | JSON ayrıştırma, anahtar yok / ağ hatası / zaman aşımı mesajları, 20 sn zaman aşımı ve tekrar denemenin kapalı olması, 503/504'te yedek modele geçiş, prompt'a bilinen malzeme adlarının eklenmesi |
 | Tarif fotoğrafları (mock) | 21 | Vikipedi cevabını ayrıştırma, Türkçe bulunamazsa İngilizce adla arama, farklı Türkçe başlık (Menemen → Menemen (yemek)), 800 px'e küçültme, User-Agent ve bekleme, 429'da bir kez tekrar deneme, internet yokken hiçbir dosyanın değişmemesi, kaynak tablosu, fotoğrafın 3 sayfada görünmesi ve fotoğrafsız tarifte emoji |
+| Malzeme listesi | 11 | Listede olmayan adın reddedilmesi, "sogan" → "soğan" eşleşmesi, formlarda öneri listesi, onay tablosunda kırmızı satır, tek "Miktar" sütunu |
 | Tasarım | 13 | Malzeme/tarif emojileri (bilinmeyende 🥫), ana sayfa özet sayıları (yapılabilen, 1-2 eksikli), en fazla 3 tarif kartı, boş stokta çökmeme, aktif menü vurgusu, yazı tipinin internetsiz yüklenmesi |
 | Telefondan kullanım | 11 | HEIC dosyasında Türkçe uyarı, 20 MB sınırı, 4032×3024 telefon fotoğrafının 1024×768'e inmesi ve sayfadan işlenmesi, kamera açan `capture` alanı, yerel ağ IP adresiyle erişim, `telefon_adresi` komutu |
 | Fotoğraf sayfa akışı | 9 | Yüklemede stoğun değişmemesi, onayda artması, "Ekle" işaretsiz satırın eklenmemesi, anahtarsız sayfanın çökmemesi ve elle eklemenin çalışması |
@@ -189,7 +195,8 @@ Kalori değerleri USDA FoodData Central'ın çiğ/ham ürün kayıtlarından al�
 - **Kalori tahminidir.** Ortalama besin değerleri ve ortalama adet gramlarıyla (ör. 1 yumurta = 50 g) hesaplanır; gerçek ürün farklı olabilir.
 - **Görüntü tanıma hatalı olabilir.** Model malzemeyi yanlış tanıyabilir, kaçırabilir veya miktarı yanlış tahmin edebilir. Bu yüzden tahminler stoğa doğrudan yazılmaz; kullanıcı tabloyu düzeltip onaylar.
 - **Gemini ücretsiz katmanı** kota ve hız sınırına tabidir; yoğun saatlerde 503 dönebilir. Bu durumda yedek model bir kez denenir. İstek 20 saniyede cevap vermezse kullanıcıya Türkçe mesaj gösterilir.
-- **Gramajı bilinmeyen adetli malzeme** (yeni eklenen malzemeler) için adet-gram dönüşümü yapılamaz; ilgili tarifte "Gramaj bilinmiyor" uyarısı çıkar. Stok düzenleme ekranından "1 adet kaç gram?" girilerek düzeltilir.
+- **Stoğa sadece listedeki malzemeler eklenir;** yeni malzeme admin panelinden (`/admin`) tanımlanır.
+- **Gramajı bilinmeyen adetli malzeme** (ör. gramla ölçülen bir malzemeyi "adet" girmek) için adet-gram dönüşümü yapılamaz; ilgili tarifte "Gramaj bilinmiyor" uyarısı çıkar. Stok düzenleme ekranından "1 adet kaç gram?" girilerek düzeltilir.
 - Tek kullanıcılı, yerel çalışan bir prototiptir; kullanıcı hesabı ve sunucuya kurulum (deploy) ayarları yoktur.
 
 ## Dokümanlar

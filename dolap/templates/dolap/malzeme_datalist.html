@@ -1,0 +1,6 @@
+<!-- Malzeme adı kutularındaki öneri listesi (input list="malzeme-listesi") -->
+<datalist id="malzeme-listesi">
+    {% for oneri in oneriler %}
+    <option value="{{ oneri.deger }}">{{ oneri.sade }}</option>
+    {% endfor %}
+</datalist>

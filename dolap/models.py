@@ -30,12 +30,25 @@ def ad_gorunumu(ad):
     return ilk + ad[1:]
 
 
+class MalzemeYoneticisi(models.Manager):
+    """Fixture dosyalarında malzeme numarayla değil adıyla gösterilebilsin diye."""
+
+    def get_by_natural_key(self, ad):
+        return self.get(ad=ad)
+
+
 class Malzeme(models.Model):
     """Bir yiyecek malzemesi: adı, varsayılan birimi, 1 adetin gramı ve 100 g kalorisi."""
     ad = models.CharField(max_length=100, unique=True)
     varsayilan_birim = models.CharField(max_length=10, choices=BIRIM_SECENEKLERI, default='adet')
     adet_gram = models.FloatField(default=0)      # 1 adetin ortalama gramı (örn. yumurta 50)
     kalori_100g = models.FloatField(default=0)    # 100 g başına kcal
+
+    objects = MalzemeYoneticisi()
+
+    def natural_key(self):
+        """Fixture'da malzemeyi tanımlayan bilgi: adı."""
+        return (self.ad,)
 
     def save(self, *args, **kwargs):
         """Kaydetmeden önce adı küçük harfe çevirir."""

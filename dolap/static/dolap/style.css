@@ -430,6 +430,29 @@ tr:last-child td { border-bottom: none; }
     color: var(--zeytin-koyu);
 }
 
+/* Onay tablosunda adı listede olmayan satır */
+tr.listede-yok td,
+table.duyarli tr.listede-yok { background: var(--domates-acik); }
+tr.listede-yok input[type="text"] { border-color: var(--domates); }
+
+/* Ana sayfa: "Telefonunla aç" kartı */
+.telefon-karti {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: fit-content;
+    margin-top: 28px;
+    padding: 16px 24px;
+    border-radius: var(--kose);
+    background: var(--beyaz);
+    box-shadow: var(--golge);
+}
+
+.telefon-karti h2 { margin: 0 0 6px; font-size: 24px; }
+.telefon-karti p { margin: 0; }
+.telefon-notu { font-size: 16px; color: var(--yazi-soluk); }
+.qr svg { display: block; width: 150px; height: 150px; }
+
 /* Tarif detayındaki büyük fotoğraf */
 .tarif-fotografi {
     display: block;
@@ -647,6 +670,7 @@ tr:last-child td { border-bottom: none; }
 
     .onizleme { max-height: 300px; }
     .kart-fotografi { height: 160px; }
+    .telefon-karti { display: none; }   /* zaten telefondasın */
     .fotograf-kaynagi { font-size: 13px; }
     .arama-formu .dugme { margin-bottom: 0; }
     .tarif-fotografi { max-height: 240px; }

@@ -15,6 +15,7 @@ Alttaki boş satırlara eksik malzemeleri yazabilirsin. <strong>Henüz hiçbir �
 <form method="post" action="{% url 'fotograf_onayla' %}">
     {% csrf_token %}
     {{ formset.management_form }}
+    {% include 'dolap/malzeme_datalist.html' %}
     <table class="onay-tablosu duyarli">
         <tr class="baslik-satiri">
             <th>Malzeme</th>
@@ -23,8 +24,10 @@ Alttaki boş satırlara eksik malzemeleri yazabilirsin. <strong>Henüz hiçbir �
             <th>Ekle</th>
         </tr>
         {% for form in formset %}
-        <tr>
-            <td data-etiket="Malzeme">{{ form.ad }}{{ form.ad.errors }}</td>
+        <tr{% if form.listede_yok %} class="listede-yok"{% endif %}>
+            <td data-etiket="Malzeme">{{ form.ad }}{{ form.ad.errors }}
+                {% if form.listede_yok and not form.ad.errors %}<div class="yok">Listede yok, listeden seç.</div>{% endif %}
+            </td>
             <td data-etiket="Miktar">{{ form.miktar }}{{ form.miktar.errors }}</td>
             <td data-etiket="Birim">{{ form.birim }}</td>
             <td data-etiket="Ekle">{{ form.ekle }}</td>

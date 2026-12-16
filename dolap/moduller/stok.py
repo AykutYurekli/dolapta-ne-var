@@ -5,7 +5,7 @@
 from django.db import transaction
 
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
-from . import birimler, tarif_eslestirme
+from . import birimler, malzeme_listesi, tarif_eslestirme
 
 # Geçerli birim adları: BIRIM_SECENEKLERI içindeki her çiftin ilk elemanı ('adet', 'gram')
 GECERLI_BIRIMLER = []
@@ -22,14 +22,13 @@ def _kontrol_et(miktar, birim):
 
 
 def stoga_ekle(malzeme_adi, miktar, birim):
-    """Malzemeyi stoğa ekler. Zaten varsa miktarı toplar. Bilinmeyen malzemeyse yenisini oluşturur."""
+    """Malzemeyi stoğa ekler. Zaten varsa miktarı toplar. Listede olmayan ad ValueError verir."""
     _kontrol_et(miktar, birim)
-    ad = ad_duzenle(malzeme_adi)
-    if ad == '':
+    if ad_duzenle(malzeme_adi) == '':
         raise ValueError('Malzeme adı boş olamaz.')
-
-    # Malzeme tanımlı değilse oluştur (adet gramı ve kalorisi 0 kalır, sonra düzenlenebilir)
-    malzeme, yeni_mi = Malzeme.objects.get_or_create(ad=ad, defaults={'varsayilan_birim': birim})
+    malzeme = malzeme_listesi.malzeme_bul(malzeme_adi)
+    if malzeme is None:
+        raise ValueError(malzeme_listesi.listede_yok_mesaji(malzeme_adi.strip()))
 
     try:
         kalem = StokKalemi.objects.get(malzeme=malzeme)
@@ -69,6 +68,15 @@ def stok_guncelle(kalem, miktar, birim):
     _kontrol_et(miktar, birim)
     kalem.miktar = miktar
     kalem.birim = birim
+    kalem.save()
+    return kalem
+
+
+def stok_malzemesini_degistir(kalem, malzeme):
+    """Stok satırının malzemesini değiştirir (yanlış seçilen malzemeyi düzeltmek için)."""
+    if StokKalemi.objects.filter(malzeme=malzeme).exclude(pk=kalem.pk).exists():
+        raise ValueError(f'{malzeme.ad} zaten stokta. O satırı düzenle.')
+    kalem.malzeme = malzeme
     kalem.save()
     return kalem
 

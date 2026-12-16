@@ -34,6 +34,18 @@
     </a>
 </section>
 
+<!-- Telefondan açmak için QR kod (dar ekranda CSS ile gizlenir) -->
+{% if telefon %}
+<section class="telefon-karti">
+    <div class="qr">{{ telefon.svg|safe }}</div>
+    <div>
+        <h2>📱 Telefonunla aç</h2>
+        <p><a href="{{ telefon.adres }}">{{ telefon.adres }}</a></p>
+        <p class="telefon-notu">Telefon aynı Wi-Fi ağında olmalı.</p>
+    </div>
+</section>
+{% endif %}
+
 <!-- Yapılabilen ilk 3 tarif -->
 <h2>Şu an yapabileceklerin</h2>
 {% if ozet.ilk_tarifler %}
