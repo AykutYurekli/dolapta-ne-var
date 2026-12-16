@@ -1,19 +1,25 @@
 # Tüm testler. Çalıştırmak için: python manage.py test
 # Bölümler: birimler/stok (Faz 1), kalori (Faz 2), tarif eşleştirme (Faz 3), yemeği yaptım (Faz 4),
 # fotoğraftan ekleme (Faz 5). Gemini testleri gerçek API'yi ÇAĞIRMAZ; istemci unittest.mock ile taklit edilir.
+import json
 import os
+import tempfile
+import urllib.error
+import urllib.parse
 from io import StringIO
+from pathlib import Path
 from unittest import mock
 
 import cv2
 import numpy as np
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Malzeme, StokKalemi, Tarif, TarifMalzemesi, ad_gorunumu
-from .moduller import birimler, goruntu_isleme, kalori, stok, tanima_api, tarif_eslestirme
+from .models import KATEGORI_SECENEKLERI, Malzeme, StokKalemi, Tarif, TarifMalzemesi, ad_gorunumu
+from .moduller import (birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama,
+                       tarif_eslestirme, vikipedi)
 
 
 class BirimlerTesti(TestCase):
@@ -906,3 +912,509 @@ class TelefonErisimTesti(TestCase):
         with mock.patch('dolap.management.commands.telefon_adresi.yerel_ip_bul', return_value=None):
             call_command('telefon_adresi', stdout=cikti)
         self.assertIn('bulunamadı', cikti.getvalue())
+
+
+# ---------- Tasarım: emoji, ana sayfa özeti, menü ----------
+class EmojiTesti(TestCase):
+    def test_bilinen_malzemeler(self):
+        self.assertEqual(emoji.malzeme_emojisi('domates'), '🍅')
+        self.assertEqual(emoji.malzeme_emojisi('yumurta'), '🥚')
+        self.assertEqual(emoji.malzeme_emojisi('soğan'), '🧅')
+        self.assertEqual(emoji.malzeme_emojisi('peynir'), '🧀')
+
+    def test_buyuk_harf_ve_bosluk_fark_etmez(self):
+        self.assertEqual(emoji.malzeme_emojisi('  Domates '), '🍅')
+        self.assertEqual(emoji.malzeme_emojisi('IŞIK'), '🥫')   # Türkçe I -> ı, listede yok
+
+    def test_ad_icindeki_kelimeden_bulur(self):
+        self.assertEqual(emoji.malzeme_emojisi('beyaz peynir'), '🧀')
+
+    def test_bilinmeyen_malzeme_konserve(self):
+        self.assertEqual(emoji.malzeme_emojisi('lastik'), '🥫')
+
+    def test_tarif_emojisi(self):
+        self.assertEqual(emoji.tarif_emojisi('Peynirli Makarna'), '🍝')
+        self.assertEqual(emoji.tarif_emojisi('Çoban Salata'), '🥗')
+        self.assertEqual(emoji.tarif_emojisi('Bilinmeyen Yemek'), '🍽️')
+
+
+class AnaSayfaOzetiTesti(TestCase):
+    def setUp(self):
+        # 4 tarif: eksiği 0, 1, 2 ve 3 malzeme olan
+        adlar = ['a', 'b', 'c', 'd']
+        for ad in adlar:
+            Malzeme.objects.create(ad=ad, varsayilan_birim='gram', kalori_100g=100)
+        stok.stoga_ekle('a', 100, 'gram')
+        for tarif_adi, malzemeler in [('Sıfır', ['a']), ('Bir', ['a', 'b']),
+                                      ('İki', ['a', 'b', 'c']), ('Üç', ['b', 'c', 'd'])]:
+            tarif = Tarif.objects.create(ad=tarif_adi, yapilis='-')
+            for ad in malzemeler:
+                TarifMalzemesi.objects.create(tarif=tarif, malzeme=Malzeme.objects.get(ad=ad),
+                                              miktar=50, birim='gram')
+
+    def test_sayilar(self):
+        sonuc = ozet.ana_sayfa_ozeti()
+        self.assertEqual(sonuc['malzeme_sayisi'], 1)
+        self.assertEqual(sonuc['toplam_kcal'], 100)
+        self.assertEqual(sonuc['yapilabilen_sayisi'], 1)
+        self.assertEqual(sonuc['az_eksikli_sayisi'], 2)   # "Bir" ve "İki"; "Üç" sayılmaz
+
+    def test_ilk_tarifler_en_fazla_uc(self):
+        for i in range(5):
+            tarif = Tarif.objects.create(ad=f'Kolay {i}', yapilis='-')
+            TarifMalzemesi.objects.create(tarif=tarif, malzeme=Malzeme.objects.get(ad='a'),
+                                          miktar=10, birim='gram')
+        sonuc = ozet.ana_sayfa_ozeti()
+        self.assertEqual(sonuc['yapilabilen_sayisi'], 6)
+        self.assertEqual(len(sonuc['ilk_tarifler']), 3)
+        self.assertEqual(sonuc['ilk_tarifler'][0]['emoji'], '🍽️')
+
+    def test_stok_bosken_cokmez(self):
+        StokKalemi.objects.all().delete()
+        sonuc = ozet.ana_sayfa_ozeti()
+        self.assertEqual(sonuc['malzeme_sayisi'], 0)
+        self.assertEqual(sonuc['yapilabilen_sayisi'], 0)
+        self.assertEqual(sonuc['ilk_tarifler'], [])
+
+
+class AnaSayfaTesti(TestCase):
+    fixtures = ['demo']
+
+    def test_karsilama_ve_kartlar(self):
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertContains(yanit, 'Dolabındakini söyle, ne pişireceğini biz bulalım.')
+        self.assertContains(yanit, '📷 Fotoğrafla Ekle')
+        self.assertContains(yanit, reverse('tarifler_sayfasi') + '#simdi')
+        self.assertContains(yanit, reverse('tarifler_sayfasi') + '#alisveris')
+        self.assertContains(yanit, 'Menemen')                         # demo stokla yapılabilir
+        self.assertEqual(yanit.context['ozet']['malzeme_sayisi'], StokKalemi.objects.count())
+
+    def test_stok_bosken_bos_durum_mesaji(self):
+        StokKalemi.objects.all().delete()
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertContains(yanit, 'şu an tam yapılabilen bir tarif yok')
+
+    def test_stokta_emoji_gorunur(self):
+        yanit = self.client.get(reverse('stok_sayfasi'))
+        self.assertContains(yanit, '🍅')
+
+    def test_aktif_menu(self):
+        aktif = 'class="aktif">'
+        self.assertContains(self.client.get(reverse('ana_sayfa')), aktif + 'Ana sayfa</a>')
+        self.assertContains(self.client.get(reverse('stok_ekle')), aktif + 'Dolabım</a>')
+        self.assertContains(self.client.get(reverse('tarifler_sayfasi')), aktif + 'Tarifler</a>')
+        self.assertContains(self.client.get(reverse('fotograftan_ekle')), aktif + '📷 Fotoğrafla Ekle</a>')
+        # Her sayfada yalnızca bir menü bağlantısı vurgulanır
+        self.assertContains(self.client.get(reverse('stok_sayfasi')), aktif, count=1)
+
+    def test_yazi_tipi_internetsiz(self):
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertNotContains(yanit, 'fonts.googleapis.com')
+
+
+# ---------- Vikipedi'den tarif fotoğrafı (gerçek istek ATILMAZ, _istek_at taklit edilir) ----------
+SAHTE_SAYFALAR = {
+    # (site, başlık): Vikipedi'nin döndüreceği sayfa
+    ('tr', 'Menemen (yemek)'): {'title': 'Menemen (yemek)', 'pageimage': 'Menemen.jpg',
+                        'original': {'source': 'https://upload.wikimedia.org/menemen.jpg'}},
+    ('en', 'Omelette'): {'title': 'Omelette', 'pageimage': 'Omelet.png',
+                         'original': {'source': 'https://upload.wikimedia.org/omelet.png'}},
+    ('tr', 'Omlet'): {'title': 'Omlet'},   # sayfa var ama fotoğrafı yok -> İngilizceye geçilir
+}
+
+SAHTE_LISANS = {'query': {'pages': [{'imageinfo': [{
+    'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Menemen.jpg',
+    'extmetadata': {
+        'LicenseShortName': {'value': 'CC BY-SA 4.0'},
+        'Artist': {'value': '<a href="//commons.wikimedia.org/wiki/User:Ali">Ali Veli</a>'},
+    },
+}]}]}}
+
+
+def _sahte_istek(adres):
+    """Gerçek internete çıkmadan Vikipedi cevaplarını taklit eder."""
+    if 'upload.wikimedia.org' in adres:
+        return _sahte_fotograf(1600, 1200)            # indirilen fotoğraf (PNG)
+    parca = urllib.parse.urlparse(adres)
+    site = parca.netloc.split('.')[0]                 # 'tr' veya 'en'
+    parametreler = urllib.parse.parse_qs(parca.query)
+    basliklar = parametreler['titles'][0].split('|')
+    if basliklar[0].startswith('File:'):
+        return json.dumps(SAHTE_LISANS).encode()      # lisans sorgusu
+    sayfalar = []
+    for baslik in basliklar:
+        sayfa = SAHTE_SAYFALAR.get((site, baslik))
+        if sayfa is None:
+            sayfa = {'title': baslik, 'missing': True}   # böyle bir sayfa yok
+        sayfalar.append(sayfa)
+    return json.dumps({'query': {'pages': sayfalar}}).encode()
+
+
+class VikipediModulTesti(TestCase):
+    def test_dosya_adi_turkce_harfsiz(self):
+        self.assertEqual(vikipedi.dosya_adi_yap('Çoban Salata'), 'coban-salata.jpg')
+        self.assertEqual(vikipedi.dosya_adi_yap('Fırın Patates'), 'firin-patates.jpg')
+        self.assertEqual(vikipedi.dosya_adi_yap('İçli Köfte!'), 'icli-kofte.jpg')
+
+    def test_api_adresi_istenen_parametreler(self):
+        adres = vikipedi.api_adresi('tr', {'action': 'query', 'prop': 'pageimages', 'piprop': 'original'})
+        self.assertTrue(adres.startswith('https://tr.wikipedia.org/w/api.php?'))
+        self.assertIn('action=query', adres)
+        self.assertIn('prop=pageimages', adres)
+        self.assertIn('piprop=original', adres)
+
+    def test_sayfa_cevabi_ayristirma(self):
+        cevap = {'query': {'pages': [SAHTE_SAYFALAR[('tr', 'Menemen (yemek)')]]}}
+        self.assertEqual(vikipedi.sayfa_cevabini_ayristir(cevap), {
+            'sayfa': 'Menemen (yemek)', 'dosya': 'Menemen.jpg', 'adres': 'https://upload.wikimedia.org/menemen.jpg'})
+        self.assertIsNone(vikipedi.sayfa_cevabini_ayristir({'batchcomplete': True}))
+        self.assertIsNone(vikipedi.sayfa_cevabini_ayristir({'query': {'pages': [{'title': 'Omlet'}]}}))
+        # Birden fazla yazım sorulduğunda fotoğrafı olan sayfa seçilir
+        iki_sayfa = {'query': {'pages': [{'title': 'Sade Pilav', 'missing': True}, SAHTE_SAYFALAR[('tr', 'Menemen (yemek)')]]}}
+        self.assertEqual(vikipedi.sayfa_cevabini_ayristir(iki_sayfa)['sayfa'], 'Menemen (yemek)')
+
+    def test_baslik_yazimlari(self):
+        self.assertEqual(vikipedi.baslik_yazimlari('Peynirli Makarna'), ['Peynirli Makarna', 'Peynirli makarna'])
+        self.assertEqual(vikipedi.baslik_yazimlari('Fırın Patates'), ['Fırın Patates', 'Fırın patates'])
+        self.assertEqual(vikipedi.baslik_yazimlari('Menemen'), ['Menemen'])
+
+    def test_lisans_ayristirma_html_temizlenir(self):
+        sonuc = vikipedi.lisans_cevabini_ayristir(SAHTE_LISANS)
+        self.assertEqual(sonuc['lisans'], 'CC BY-SA 4.0')
+        self.assertEqual(sonuc['yazar'], 'Ali Veli')
+        self.assertEqual(sonuc['dosya_sayfasi'], 'https://commons.wikimedia.org/wiki/File:Menemen.jpg')
+
+    def test_lisans_yoksa_bilinmiyor(self):
+        self.assertEqual(vikipedi.lisans_cevabini_ayristir({})['lisans'], 'bilinmiyor')
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_turkcede_bulunur(self, sahte):
+        bulunan = vikipedi.tarif_fotografini_bul('Menemen')
+        self.assertEqual(bulunan['site'], 'tr')
+        self.assertEqual(bulunan['lisans'], 'CC BY-SA 4.0')
+        resim = cv2.imdecode(np.frombuffer(bulunan['jpeg'], dtype=np.uint8), cv2.IMREAD_COLOR)
+        self.assertEqual((resim.shape[1], resim.shape[0]), (800, 600))   # 1600x1200 -> 800 genişlik
+        self.assertEqual(bulunan['jpeg'][:2], b'\xff\xd8')               # JPEG
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_farkli_turkce_baslik_kullanilir(self, sahte):
+        # "Menemen" başlığı ilçedir; yemeğin sayfası "Menemen (yemek)" diye aranmalı
+        vikipedi.tarif_fotografini_bul('Menemen')
+        ilk_adres = urllib.parse.unquote_plus(sahte.call_args_list[0].args[0])
+        self.assertIn('titles=Menemen (yemek)', ilk_adres)
+
+    def test_iletisim_yoksa_daha_yavas(self):
+        with mock.patch.dict(os.environ, {'WIKI_ILETISIM': ''}):
+            self.assertGreaterEqual(vikipedi.istek_araligi(), 6)   # dakikada en fazla 10 istek
+        with mock.patch.dict(os.environ, {'WIKI_ILETISIM': 'https://github.com/ornek'}):
+            self.assertEqual(vikipedi.istek_araligi(), vikipedi.BEKLEME_SANIYE)
+
+    @mock.patch('dolap.moduller.vikipedi.time.sleep')
+    @mock.patch('dolap.moduller.vikipedi.urllib.request.urlopen')
+    def test_uzun_retry_after_erken_denemez(self, sahte_urlopen, sahte_bekle):
+        sahte_urlopen.side_effect = urllib.error.HTTPError('adres', 429, 'x', {'Retry-After': '600'}, None)
+        with self.assertRaises(vikipedi.BaglantiHatasi):
+            vikipedi._istek_at('https://tr.wikipedia.org/w/api.php')
+        self.assertEqual(sahte_urlopen.call_count, 1)
+
+    def test_user_agent_iletisim_bilgisi(self):
+        with mock.patch.dict(os.environ, {'WIKI_ILETISIM': ''}):
+            self.assertEqual(vikipedi.kullanici_ajani(), vikipedi.KULLANICI_AJANI)
+        with mock.patch.dict(os.environ, {'WIKI_ILETISIM': 'https://github.com/ornek'}):
+            self.assertIn('https://github.com/ornek)', vikipedi.kullanici_ajani())
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_turkcede_yoksa_ingilizce_adla_aranir(self, sahte):
+        bulunan = vikipedi.tarif_fotografini_bul('Omlet')
+        self.assertEqual(bulunan['site'], 'en')
+        self.assertEqual(bulunan['sayfa'], 'Omelette')
+        adresler = [cagri.args[0] for cagri in sahte.call_args_list]
+        self.assertIn('en.wikipedia.org', adresler[1])
+        self.assertIn('titles=Omelette', adresler[1])
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_hicbir_yerde_yoksa_none(self, sahte):
+        self.assertIsNone(vikipedi.tarif_fotografini_bul('Bilinmeyen Yemek'))
+        self.assertEqual(sahte.call_count, 1)   # İngilizce adı yok: sadece Türkçe aranır
+
+    def test_kucuk_fotograf_buyutulmez(self):
+        jpeg = goruntu_isleme.genislige_kucult(_sahte_fotograf(500, 300))
+        resim = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+        self.assertEqual((resim.shape[1], resim.shape[0]), (500, 300))
+
+    @mock.patch('dolap.moduller.vikipedi.time.sleep')
+    @mock.patch('dolap.moduller.vikipedi.urllib.request.urlopen')
+    def test_istek_user_agent_ve_bekleme(self, sahte_urlopen, sahte_bekle):
+        sahte_urlopen.return_value.__enter__.return_value.read.return_value = b'{}'
+        vikipedi._istek_at('https://tr.wikipedia.org/w/api.php')
+        istek = sahte_urlopen.call_args.args[0]
+        self.assertIn('DolaptaNeVar', istek.get_header('User-agent'))
+        sahte_bekle.assert_called_once_with(vikipedi.istek_araligi())
+
+    @mock.patch('dolap.moduller.vikipedi.time.sleep')
+    @mock.patch('dolap.moduller.vikipedi.urllib.request.urlopen')
+    def test_429_gelirse_bekleyip_bir_kez_daha_dener(self, sahte_urlopen, sahte_bekle):
+        cok_istek = urllib.error.HTTPError('adres', 429, 'Too Many Requests', {'Retry-After': '7'}, None)
+        basarili = mock.MagicMock()
+        basarili.__enter__.return_value.read.return_value = b'{}'
+        sahte_urlopen.side_effect = [cok_istek, basarili]
+        self.assertEqual(vikipedi._istek_at('https://tr.wikipedia.org/w/api.php'), b'{}')
+        self.assertIn(mock.call(7), sahte_bekle.call_args_list)   # Retry-After kadar beklendi
+
+    @mock.patch('dolap.moduller.vikipedi.time.sleep')
+    @mock.patch('dolap.moduller.vikipedi.urllib.request.urlopen')
+    def test_ucuncu_429da_vazgecer(self, sahte_urlopen, sahte_bekle):
+        sahte_urlopen.side_effect = urllib.error.HTTPError('adres', 429, 'Too Many Requests', {}, None)
+        with self.assertRaises(vikipedi.BaglantiHatasi):
+            vikipedi._istek_at('https://tr.wikipedia.org/w/api.php')
+        self.assertEqual(sahte_urlopen.call_count, vikipedi.EN_FAZLA_DENEME)   # 3 denemeden sonra vazgeçer
+
+    @mock.patch('dolap.moduller.vikipedi.time.sleep')
+    @mock.patch('dolap.moduller.vikipedi.urllib.request.urlopen',
+                side_effect=urllib.error.URLError('ag yok'))
+    def test_internet_yoksa_turkce_hata(self, sahte_urlopen, sahte_bekle):
+        with self.assertRaises(vikipedi.BaglantiHatasi) as hata:
+            vikipedi._istek_at('https://tr.wikipedia.org/w/api.php')
+        self.assertIn('İnternet bağlantını kontrol et', str(hata.exception))
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_uygun_fotograf_yok_listesi_internete_cikmaz(self, sahte):
+        self.assertIsNone(vikipedi.tarif_fotografini_bul('Tavuk Sote'))
+        sahte.assert_not_called()
+
+    def test_kaynak_tablosu(self):
+        menemen = Tarif(ad='Menemen', fotograf='dolap/tarifler/menemen.jpg', fotograf_yazar='Ali Veli',
+                        fotograf_lisans='CC BY-SA 4.0',
+                        fotograf_kaynak='https://commons.wikimedia.org/wiki/File:Menemen_%C3%A7anak.jpg')
+        patates = Tarif(ad='Fırın Patates')
+        metin = vikipedi.kaynak_tablosu([menemen, patates], '2026-12-16')
+        self.assertIn('[Menemen_çanak.jpg](https://commons.wikimedia.org/wiki/File:Menemen_%C3%A7anak.jpg)', metin)
+        self.assertIn('| Ali Veli | CC BY-SA 4.0 |', metin)
+        self.assertIn('`menemen.jpg`', metin)
+        self.assertIn('| Fırın Patates | — | Fotoğraf yok (emoji gösterilir)', metin)
+
+
+class FotografIndirKomutuTesti(TestCase):
+    def setUp(self):
+        self.menemen = Tarif.objects.create(ad='Menemen', yapilis='-')
+        self.omlet = Tarif.objects.create(ad='Omlet', yapilis='-')
+        self.bilinmeyen = Tarif.objects.create(ad='Bilinmeyen Yemek', yapilis='-')
+        gecici = tempfile.TemporaryDirectory()
+        self.addCleanup(gecici.cleanup)
+        self.klasor = Path(gecici.name) / 'tarifler'
+        self.kaynak = Path(gecici.name) / 'fotograf_kaynaklari.md'
+        for ad, deger in [('HEDEF_KLASOR', self.klasor), ('KAYNAK_DOSYASI', self.kaynak)]:
+            yama = mock.patch(f'dolap.management.commands.fotograf_indir.{ad}', deger)
+            yama.start()
+            self.addCleanup(yama.stop)
+
+    def _yenile(self):
+        for tarif in [self.menemen, self.omlet, self.bilinmeyen]:
+            tarif.refresh_from_db()
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_fotograflar_ve_kaynak_bilgisi_kaydedilir(self, sahte):
+        cikti = StringIO()
+        call_command('fotograf_indir', stdout=cikti)
+        self._yenile()
+        self.assertEqual(self.menemen.fotograf, 'dolap/tarifler/menemen.jpg')
+        self.assertEqual(self.menemen.fotograf_yazar, 'Ali Veli')
+        self.assertEqual(self.menemen.fotograf_lisans, 'CC BY-SA 4.0')
+        self.assertEqual(self.menemen.fotograf_kaynak, 'https://commons.wikimedia.org/wiki/File:Menemen.jpg')
+        self.assertEqual(self.omlet.fotograf, 'dolap/tarifler/omlet.jpg')
+        self.assertEqual(self.bilinmeyen.fotograf, '')
+        self.assertTrue((self.klasor / 'menemen.jpg').exists())
+        kaynak = self.kaynak.read_text(encoding='utf-8')
+        self.assertIn('CC BY-SA 4.0', kaynak)
+        self.assertIn('Bilinmeyen Yemek | — | Fotoğraf yok', kaynak)
+        self.assertIn('Bitti: 2/3', cikti.getvalue())
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_varsayilan_sadece_fotografsizlari_isler(self, sahte):
+        self.menemen.fotograf = 'dolap/tarifler/eski.jpg'
+        self.menemen.save()
+        cikti = StringIO()
+        call_command('fotograf_indir', stdout=cikti)
+        self.menemen.refresh_from_db()
+        self.assertEqual(self.menemen.fotograf, 'dolap/tarifler/eski.jpg')   # dokunulmadı
+        self.assertIn('2 tarif için', cikti.getvalue())
+        self.assertNotIn('Menemen', cikti.getvalue())
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_tarif_secenegi_ve_hepsi(self, sahte):
+        self.menemen.fotograf = 'dolap/tarifler/eski.jpg'
+        self.menemen.save()
+        call_command('fotograf_indir', '--tarif', 'Menemen', stdout=StringIO())
+        self._yenile()
+        self.assertEqual(self.menemen.fotograf, 'dolap/tarifler/menemen.jpg')   # yeniden indirildi
+        self.assertEqual(self.omlet.fotograf, '')                               # seçilmedi
+        call_command('fotograf_indir', '--hepsi', stdout=StringIO())
+        self._yenile()
+        self.assertEqual(self.omlet.fotograf, 'dolap/tarifler/omlet.jpg')
+
+    def test_bilinmeyen_tarif_adi_hata(self):
+        with self.assertRaises(CommandError):
+            call_command('fotograf_indir', '--tarif', 'Yok Böyle Yemek', stdout=StringIO())
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=_sahte_istek)
+    def test_uygun_fotograf_yok_listesindeki_eski_fotograf_silinir(self, sahte):
+        sote = Tarif.objects.create(ad='Tavuk Sote', yapilis='-', fotograf='dolap/tarifler/tavuk-sote.jpg',
+                                    fotograf_yazar='X', fotograf_lisans='CC0')
+        self.klasor.mkdir(parents=True)
+        (self.klasor / 'tavuk-sote.jpg').write_bytes(b'yanlis fotograf')
+        cikti = StringIO()
+        call_command('fotograf_indir', '--tarif', 'Tavuk Sote', stdout=cikti)
+        sote.refresh_from_db()
+        self.assertEqual(sote.fotograf, '')
+        self.assertEqual(sote.fotograf_yazar, '')
+        self.assertFalse((self.klasor / 'tavuk-sote.jpg').exists())
+        self.assertIn('[atla]', cikti.getvalue())
+
+    @mock.patch('dolap.moduller.vikipedi._istek_at',
+                side_effect=vikipedi.BaglantiHatasi('Vikipedi\'ye bağlanılamadı.'))
+    def test_internet_yoksa_cokmez_ve_fotograflar_degismez(self, sahte):
+        with self.assertRaises(CommandError) as hata:
+            call_command('fotograf_indir', stdout=StringIO())
+        self.assertIn('kalanlar için komutu tekrar çalıştır', str(hata.exception))
+        self._yenile()
+        self.assertEqual(self.menemen.fotograf, '')
+        self.assertFalse(self.klasor.exists())
+
+    def test_yarida_kesilirse_kaydedilenler_kalir(self):
+        # Bilinmeyen Yemek (alfabetik ilk) tamam, Menemen'de internet kesiliyor
+        def yarida_kesilen(adres):
+            if 'titles=Menemen (yemek)' in urllib.parse.unquote_plus(adres):
+                raise vikipedi.BaglantiHatasi('Vikipedi\'ye bağlanılamadı.')
+            return _sahte_istek(adres)
+
+        SAHTE_SAYFALAR[('tr', 'Bilinmeyen Yemek')] = SAHTE_SAYFALAR[('tr', 'Menemen (yemek)')]
+        self.addCleanup(SAHTE_SAYFALAR.pop, ('tr', 'Bilinmeyen Yemek'))
+        with mock.patch('dolap.moduller.vikipedi._istek_at', side_effect=yarida_kesilen):
+            with self.assertRaises(CommandError) as hata:
+                call_command('fotograf_indir', stdout=StringIO())
+        self.assertIn('1 tarifin fotoğrafı kaydedildi', str(hata.exception))
+        self._yenile()
+        self.assertEqual(self.bilinmeyen.fotograf, 'dolap/tarifler/bilinmeyen-yemek.jpg')
+        self.assertEqual(self.menemen.fotograf, '')
+        self.assertIn('bilinmeyen-yemek.jpg', self.kaynak.read_text(encoding='utf-8'))
+
+
+class TarifFotografiSayfaTesti(TestCase):
+    fixtures = ['demo']
+
+    def setUp(self):
+        self.menemen = Tarif.objects.get(ad='Menemen')
+        self.menemen.fotograf = 'dolap/tarifler/menemen.jpg'
+        self.menemen.fotograf_yazar = 'Ali Veli'
+        self.menemen.fotograf_lisans = 'CC BY-SA 4.0'
+        self.menemen.fotograf_kaynak = 'https://commons.wikimedia.org/wiki/File:Menemen.jpg'
+        self.menemen.save()
+        Tarif.objects.exclude(pk=self.menemen.pk).update(fotograf='')
+
+    def test_fotograf_uc_sayfada_gorunur(self):
+        for adres in [reverse('ana_sayfa'), reverse('tarifler_sayfasi'), reverse('tarif_detay', args=[self.menemen.pk])]:
+            yanit = self.client.get(adres)
+            self.assertContains(yanit, 'src="/static/dolap/tarifler/menemen.jpg"')
+
+    def test_fotograf_altinda_yazar_ve_lisans(self):
+        yanit = self.client.get(reverse('tarif_detay', args=[self.menemen.pk]))
+        self.assertContains(yanit, 'Fotoğraf: Ali Veli, CC BY-SA 4.0')
+        self.assertContains(yanit, 'href="https://commons.wikimedia.org/wiki/File:Menemen.jpg"')
+        self.assertContains(yanit, '>Vikipedi</a>')
+
+    def test_fotografsiz_tarifte_emoji_ve_kaynak_satiri_yok(self):
+        makarna = Tarif.objects.get(ad='Peynirli Makarna')
+        yanit = self.client.get(reverse('tarif_detay', args=[makarna.pk]))
+        self.assertNotContains(yanit, '<img class="tarif-fotografi"')
+        self.assertNotContains(yanit, 'class="fotograf-kaynagi"')
+        self.assertContains(yanit, '🍝')
+        self.assertContains(self.client.get(reverse('ana_sayfa')), 'class="tarif-emoji">🍝')
+
+
+# ---------- Genişletilmiş demo verisi, kategori, arama ----------
+class DemoVerisiTesti(TestCase):
+    fixtures = ['demo']
+
+    def test_31_tarif_ve_her_kategoride_tarif_var(self):
+        self.assertEqual(Tarif.objects.count(), 31)
+        for kategori, yazi in KATEGORI_SECENEKLERI:
+            self.assertTrue(Tarif.objects.filter(kategori=kategori).exists(), yazi)
+
+    def test_her_malzemenin_kalorisi_ve_adet_grami_var(self):
+        for malzeme in Malzeme.objects.all():
+            self.assertGreater(malzeme.kalori_100g, 0, malzeme.ad)
+            if malzeme.varsayilan_birim == 'adet':
+                self.assertGreater(malzeme.adet_gram, 0, malzeme.ad)
+
+    def test_hicbir_tarif_gramaj_hatasi_vermez(self):
+        sonuclar = tarif_eslestirme.tarifleri_sirala(Tarif.objects.all(), stok.stok_sozlugu())
+        for sonuc in sonuclar:
+            self.assertEqual(sonuc['hata'], '', sonuc['tarif'].ad)
+
+    def test_menemen_demo_stokla_en_ustte(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        self.assertEqual(yanit.context['yapilabilenler'][0]['tarif'].ad, 'Menemen')
+        ana = self.client.get(reverse('ana_sayfa'))
+        self.assertEqual(ana.context['ozet']['ilk_tarifler'][0]['tarif'].ad, 'Menemen')
+
+    def test_fotografi_olan_tariflerin_dosyasi_ve_kaynagi_var(self):
+        for tarif in Tarif.objects.exclude(fotograf=''):
+            self.assertTrue((Path('dolap/static') / tarif.fotograf).exists(), tarif.ad)
+            self.assertNotEqual(tarif.fotograf_lisans, '', tarif.ad)
+            self.assertTrue(tarif.fotograf_kaynak.startswith('https://'), tarif.ad)
+
+    def test_yeni_emojiler(self):
+        self.assertEqual(emoji.malzeme_emojisi('bal kabağı'), '🎃')    # "bal" 🍯 değil
+        self.assertEqual(emoji.tarif_emojisi('Sigara Böreği'), '🥟')
+        self.assertEqual(emoji.malzeme_emojisi('kırmızı mercimek'), '🫘')
+
+
+class TarifAramaTesti(TestCase):
+    fixtures = ['demo']
+
+    def _adlar(self, **parametreler):
+        yanit = self.client.get(reverse('tarifler_sayfasi'), parametreler)
+        kartlar = list(yanit.context['yapilabilenler']) + list(yanit.context['alisverisle'])
+        return [kart['tarif'].ad for kart in kartlar]
+
+    def test_ada_gore_arama_turkce_harf_duyarsiz(self):
+        self.assertIn('İzmir Köfte', self._adlar(ara='izmir'))
+        self.assertIn('Çılbır', self._adlar(ara='ÇILBIR'))
+        self.assertEqual(self._adlar(ara='mercimek çorbası'), ['Mercimek Çorbası'])
+
+    def test_malzemeye_gore_arama(self):
+        adlar = self._adlar(ara='yumurta')
+        self.assertIn('Menemen', adlar)
+        self.assertIn('Çılbır', adlar)       # adında yok, malzemesinde var
+        self.assertNotIn('Sütlaç', adlar)
+
+    def test_kategori_filtresi(self):
+        adlar = self._adlar(kategori='tatli')
+        self.assertEqual(sorted(adlar), sorted(['Sütlaç', 'İrmik Helvası', 'Kabak Tatlısı']))
+
+    def test_arama_ve_kategori_birlikte(self):
+        self.assertEqual(self._adlar(ara='yoğurt', kategori='corba'), ['Yayla Çorbası'])
+
+    def test_sonuc_yoksa_mesaj(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'), {'ara': 'pizza'})
+        self.assertContains(yanit, 'Aramana uyan tarif yok')
+        self.assertContains(yanit, '0 tarif bulundu')
+
+    def test_filtresiz_hepsi_ve_menemen_ustte(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        self.assertEqual(len(yanit.context['yapilabilenler']) + len(yanit.context['alisverisle']), 31)
+        self.assertContains(yanit, 'name="ara"')
+        self.assertContains(yanit, '<option value="corba"')
+
+    def test_gecersiz_kategori_cokmez(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'), {'kategori': 'yok-boyle'})
+        self.assertEqual(yanit.status_code, 200)
+
+    def test_kategori_etiketi_gorunur(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'), {'kategori': 'corba'})
+        self.assertContains(yanit, '<span class="etiket">Çorba</span>')
+
+    def test_arama_modulu(self):
+        tarifler = list(Tarif.objects.prefetch_related('malzemeler__malzeme'))
+        self.assertEqual(len(tarif_arama.tarifleri_filtrele(tarifler)), 31)
+        self.assertEqual([t.ad for t in tarif_arama.tarifleri_filtrele(tarifler, 'pırasa')], ['Zeytinyağlı Pırasa'])

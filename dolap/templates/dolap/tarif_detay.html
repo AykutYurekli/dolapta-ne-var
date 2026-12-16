@@ -1,7 +1,23 @@
 {% extends 'dolap/base.html' %}
+{% load static %}
+
+{% block baslik %}{{ tarif.ad }} · Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
+{% if tarif.fotograf %}
 <h1>{{ tarif.ad }}</h1>
+<img class="tarif-fotografi" src="{% static tarif.fotograf %}" alt="{{ tarif.ad }}">
+{% if tarif.fotograf_yazar or tarif.fotograf_lisans %}
+<!-- Fotoğrafın yazarı ve lisansı (özgür lisanslar kaynak belirtilmesini ister) -->
+<p class="fotograf-kaynagi">
+    Fotoğraf: {{ tarif.fotograf_yazar|default:"bilinmiyor" }}, {{ tarif.fotograf_lisans|default:"lisans bilinmiyor" }}
+    ({% if tarif.fotograf_kaynak %}<a href="{{ tarif.fotograf_kaynak }}" target="_blank" rel="noopener">Vikipedi</a>{% else %}Vikipedi{% endif %})
+</p>
+{% endif %}
+{% else %}
+<h1>{{ tarif_emoji }} {{ tarif.ad }}</h1>
+{% endif %}
+<p><span class="etiket">{{ tarif.get_kategori_display }}</span></p>
 <p>{{ tarif.aciklama }}</p>
 {% if hata %}
 <p class="oneri yok">Gramaj bilinmiyor: {{ hata }}</p>
@@ -26,7 +42,7 @@
     </tr>
     {% for satir in satirlar %}
     <tr>
-        <td data-etiket="Malzeme" class="satir-adi">{{ satir.ad }}</td>
+        <td data-etiket="Malzeme" class="satir-adi"><span class="emoji">{{ satir.emoji }}</span> {{ satir.ad }}</td>
         <td data-etiket="Gereken">{{ satir.miktar }}</td>
         <td data-etiket="Stokta">
             {% if hata %}

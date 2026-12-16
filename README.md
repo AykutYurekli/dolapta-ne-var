@@ -16,7 +16,7 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi dönem projesidir.
 | Fotoğraf hazırlama | OpenCV (`opencv-python`) |
 | Görüntü tanıma | Google Gemini API (`google-genai`), varsayılan model `gemini-3.8-flash`, yedek `gemini-3.5-flash-lite` |
 | Gizli ayarlar | `.env` dosyası, `python-dotenv` |
-| Arayüz | Tek `style.css`, JavaScript framework yok |
+| Arayüz | Tek `style.css`, JavaScript framework yok; yazı tipi Nunito (Google Fonts, projeye gömülü, internetsiz çalışır) |
 | Testler | Django test aracı (`python manage.py test`) |
 
 ### `dolap/moduller/` altındaki modüller
@@ -30,6 +30,9 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi dönem projesidir.
 | `kalori.py` | Miktarı grama çevirip 100 g kalorisiyle çarparak tahmini kcal hesaplar. |
 | `tarif_eslestirme.py` | Tarifi stokla karşılaştırır, eksikleri bulur, tarifleri sıralar ve öneri cümlesini kurar. |
 | `goruntu_isleme.py` | OpenCV ile fotoğrafı okur, uzun kenarı en fazla 1024 piksele küçültür ve JPEG'e çevirir. |
+| `ozet.py` | Ana sayfadaki 4 özet kartının sayılarını ve yapılabilen ilk 3 tarifi hazırlar. |
+| `vikipedi.py` | Tarif fotoğrafını Vikipedi API'sinden bulur (önce Türkçe, sonra İngilizce), lisansını alır, kaynak tablosunu yazar. |
+| `emoji.py` | Malzeme ve tarif adına göre emoji seçer (🍅 🥚 🧅 🧀; bilinmeyen malzemede 🥫). |
 | `tanima_api.py` | Fotoğrafı Gemini'ye gönderir, JSON cevabı malzeme listesine çevirir; hata olursa uygulamayı çökertmez. |
 
 ## Kurulum
@@ -87,7 +90,7 @@ Windows: `copy .env.example .env`  Mac / Linux: `cp .env.example .env`
 python manage.py migrate
 python manage.py loaddata demo
 ```
-Demo verisi: 13 malzeme (kalori ve adet gramlarıyla), 8 stok kaydı ve 6 tarif (Menemen, Omlet, Çoban Salata, Peynirli Makarna, Fırın Patates, Sade Pilav).
+Demo verisi: 42 malzeme (kalori ve adet gramlarıyla), 8 stok kaydı ve 7 kategoride 31 tarif.
 
 **7. Sunucuyu başlat**
 ```
@@ -109,7 +112,7 @@ Tarayıcıda http://127.0.0.1:8000 adresini aç.
    (Elle bulmak için: Windows'ta `ipconfig` → Wi-Fi altındaki **IPv4 Adresi**; Mac/Linux'ta `ifconfig`.)
 3. Telefon bilgisayarla **aynı Wi-Fi ağında** olsun. Telefonun tarayıcısında bu adresi aç.
 4. Windows güvenlik duvarı izin sorarsa **Özel ağlar**'a izin ver.
-5. "Fotoğraftan Ekle" sayfasında fotoğraf alanına dokununca arka kamera açılır.
+5. "Fotoğrafla Ekle" sayfasında fotoğraf alanına dokununca arka kamera açılır.
 
 Notlar:
 - `ALLOWED_HOSTS` `.env` dosyasından okunur. Boş bırakılırsa her adres kabul edilir (yerel ağ için). Kısıtlamak istersen: `ALLOWED_HOSTS=127.0.0.1,localhost,192.168.1.35`
@@ -117,18 +120,35 @@ Notlar:
 - iPhone fotoğrafı HEIC formatında gelirse okunamaz; ekranda Türkçe uyarı çıkar. Kamerayla doğrudan çekmek ya da iPhone'da **Ayarlar > Kamera > Formatlar > En Uyumlu** seçmek sorunu çözer.
 - Okul/kurum Wi-Fi'ları cihazların birbirini görmesini engelleyebilir. Bağlanamazsan telefonun **kişisel erişim noktasını** (hotspot) aç, bilgisayarı ona bağla ve `telefon_adresi` komutunu tekrar çalıştır.
 
+### Tarif fotoğrafları (isteğe bağlı, internet gerekir)
+
+Demo tariflerin fotoğrafları projede hazırdır (`dolap/static/dolap/tarifler/`), site internetsiz çalışır. Yeniden indirmek ya da yeni tariflere fotoğraf bulmak için:
+```
+python manage.py fotograf_indir                   # fotoğrafı olmayan tarifler
+python manage.py fotograf_indir --tarif "Çılbır"  # tek tarif
+python manage.py fotograf_indir --hepsi           # hepsi yeniden
+```
+- Wikimedia çok istek gelince 429 döner. `.env` içindeki `WIKI_ILETISIM` boşsa komut istekler arasında 7 saniye bekler. Hata alırsan birkaç saat sonra tekrar dene.
+- Uygun fotoğrafı olmayan tarifler `vikipedi.py` içindeki `UYGUN_FOTOGRAF_YOK` listesindedir.
+- Her tarif için önce Türkçe Vikipedi'de, bulunamazsa İngilizce Vikipedi'de sayfa başlığıyla aranır; API anahtarı gerekmez.
+- Fotoğraf 800 piksel genişliğe küçültülür. Dosya sayfası, yazar ve lisans [docs/fotograf_kaynaklari.md](docs/fotograf_kaynaklari.md) dosyasına yazılır.
+- Tarif adı Vikipedi başlığından farklıysa (ör. "Menemen" başlığı İzmir'in ilçesidir) `dolap/moduller/vikipedi.py` içindeki `TURKCE_BASLIKLAR` ve `INGILIZCE_ADLAR` sözlüklerine eklenir.
+- Fotoğrafı bulunamayan tarifte emoji gösterilir. İnternet yoksa komut Türkçe hata verir ve hiçbir dosyayı değiştirmez.
+- Komutu çalıştırdıktan sonra fotoğraf yollarını `dolap/fixtures/demo.json` dosyasına da yaz; yoksa `loaddata demo` fotoğrafları boşaltır.
+
 İsteğe bağlı: tarif eklemek için `python manage.py createsuperuser` ile yönetici oluştur, http://127.0.0.1:8000/admin adresinden gir.
 
 ## Örnek demo akışı
 
 Başlamadan önce `python manage.py loaddata demo` ile stoğu demo hâline döndür.
 
-1. **Stoğu göster:** Stok sayfasında malzemeler, miktarlar ve "Tahmini kcal" sütunu ile toplam tahmini kalori.
-2. **Elle 1 soğan ekle:** "+ Malzeme ekle" ile 1 adet soğan ekle. Yeni satır açılmaz; soğan 2'den 3'e çıkar.
-3. **Fotoğraf yükle:** "Fotoğraftan Ekle" sayfasında tezgâh fotoğrafı yükle. "Malzemeler tanınıyor..." yazısından sonra tahminler düzenlenebilir tabloda gelir. Yanlış satırın "Ekle" işaretini kaldır, miktarları düzelt, "Onayla ve stoğa ekle" de. Onaydan önce stok değişmez.
-4. **Tarifler:** Üstte "Şimdi yapabileceklerin" (Menemen, Peynirli Makarna), altta "Biraz alışverişle yapabileceklerin" ve öneri cümleleri (ör. "1 adet yumurta alırsan Omlet yapabilirsin.").
-5. **Yemeği yaptım:** Menemen → "Yemeği yaptım". "Afiyet olsun! Stok güncellendi." mesajı gelir; domates 3 → 1, yumurta 2 → 0 olduğu için listeden kalkar.
-6. **Eksik malzemeyle dene:** Menemen'e tekrar git, "Yemeği yaptım" de. İşlem reddedilir, "Yumurta: 2 adet eksik" kırmızı listede görünür ve stok hiç değişmez. Tarifler sayfasında artık "2 adet yumurta alırsan Menemen yapabilirsin." yazar.
+1. **Ana sayfa:** Karşılama alanı, 4 özet kartı (malzeme sayısı, toplam tahmini kcal, yapılabilen ve 1-2 malzemesi eksik tarif sayısı) ve şu an yapılabilen tarifler. Kartlara tıklayınca ilgili sayfa açılır.
+2. **Stoğu göster:** "Dolabım" sayfasında malzemeler, miktarlar ve "Tahmini kcal" sütunu ile toplam tahmini kalori.
+3. **Elle 1 soğan ekle:** "+ Malzeme ekle" ile 1 adet soğan ekle. Yeni satır açılmaz; soğan 2'den 3'e çıkar.
+4. **Fotoğraf yükle:** "Fotoğrafla Ekle" sayfasında tezgâh fotoğrafı yükle. "Malzemeler tanınıyor..." yazısından sonra tahminler düzenlenebilir tabloda gelir. Yanlış satırın "Ekle" işaretini kaldır, miktarları düzelt, "Onayla ve stoğa ekle" de. Onaydan önce stok değişmez.
+5. **Tarifler:** Üstte "Şimdi yapabileceklerin" (Menemen, Peynirli Makarna), altta "Biraz alışverişle yapabileceklerin" ve öneri cümleleri (ör. "1 adet yumurta alırsan Omlet yapabilirsin.").
+6. **Yemeği yaptım:** Menemen → "Yemeği yaptım". "Afiyet olsun! Stok güncellendi." mesajı gelir; domates 3 → 1, yumurta 2 → 0 olduğu için listeden kalkar.
+7. **Eksik malzemeyle dene:** Menemen'e tekrar git, "Yemeği yaptım" de. İşlem reddedilir, "Yumurta: 2 adet eksik" kırmızı listede görünür ve stok hiç değişmez. Tarifler sayfasında artık "2 adet yumurta alırsan Menemen yapabilirsin." yazar.
 
 ## Testler
 
@@ -136,7 +156,7 @@ Başlamadan önce `python manage.py loaddata demo` ile stoğu demo hâline dönd
 python manage.py test
 ```
 
-109 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
+167 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
 
 | Alan | Test sayısı | Neyi doğrular |
 |---|---|---|
@@ -146,6 +166,8 @@ python manage.py test
 | Yemeği yaptım | 9 | Doğru düşme (3 − 2 = 1), gram stoktan adet düşme, 0'a inen kaydın silinmesi, eksik varken **hiçbir** kaydın değişmemesi |
 | Görüntü işleme | 6 | 3000×2000 → 1024×683 küçültme, oranın korunması, JPEG çıktı, bozuk/boş dosyada hata |
 | Gemini modülü (mock) | 28 | JSON ayrıştırma, anahtar yok / ağ hatası / zaman aşımı mesajları, 20 sn zaman aşımı ve tekrar denemenin kapalı olması, 503/504'te yedek modele geçiş, prompt'a bilinen malzeme adlarının eklenmesi |
+| Tarif fotoğrafları (mock) | 21 | Vikipedi cevabını ayrıştırma, Türkçe bulunamazsa İngilizce adla arama, farklı Türkçe başlık (Menemen → Menemen (yemek)), 800 px'e küçültme, User-Agent ve bekleme, 429'da bir kez tekrar deneme, internet yokken hiçbir dosyanın değişmemesi, kaynak tablosu, fotoğrafın 3 sayfada görünmesi ve fotoğrafsız tarifte emoji |
+| Tasarım | 13 | Malzeme/tarif emojileri (bilinmeyende 🥫), ana sayfa özet sayıları (yapılabilen, 1-2 eksikli), en fazla 3 tarif kartı, boş stokta çökmeme, aktif menü vurgusu, yazı tipinin internetsiz yüklenmesi |
 | Telefondan kullanım | 11 | HEIC dosyasında Türkçe uyarı, 20 MB sınırı, 4032×3024 telefon fotoğrafının 1024×768'e inmesi ve sayfadan işlenmesi, kamera açan `capture` alanı, yerel ağ IP adresiyle erişim, `telefon_adresi` komutu |
 | Fotoğraf sayfa akışı | 9 | Yüklemede stoğun değişmemesi, onayda artması, "Ekle" işaretsiz satırın eklenmemesi, anahtarsız sayfanın çökmemesi ve elle eklemenin çalışması |
 
@@ -175,3 +197,4 @@ Kalori değerleri USDA FoodData Central'ın çiğ/ham ürün kayıtlarından al�
 - [docs/rapor.md](docs/rapor.md): proje raporu
 - [docs/sunum_taslagi.md](docs/sunum_taslagi.md): sunum taslağı
 - [docs/besin_kaynaklari.md](docs/besin_kaynaklari.md): kalori kaynakları
+- [docs/fotograf_kaynaklari.md](docs/fotograf_kaynaklari.md): tarif fotoğraflarının kaynakları ve lisansları

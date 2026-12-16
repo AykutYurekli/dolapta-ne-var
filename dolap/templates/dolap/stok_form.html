@@ -1,5 +1,7 @@
 {% extends 'dolap/base.html' %}
 
+{% block baslik %}{{ baslik }} · Dolapta Ne Var?{% endblock %}
+
 {% block icerik %}
 <h1>{{ baslik }}</h1>
 <form method="post">

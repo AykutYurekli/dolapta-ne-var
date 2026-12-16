@@ -4,14 +4,14 @@ import base64
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm
+from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
 from .models import StokKalemi, Tarif, ad_gorunumu
-from .moduller import birimler, goruntu_isleme, kalori, stok, tanima_api, tarif_eslestirme
+from .moduller import birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama, tarif_eslestirme
 
 
 def ana_sayfa(request):
-    """Karşılama sayfasını gösterir."""
-    return render(request, 'dolap/ana_sayfa.html')
+    """Karşılama sayfası: özet kartları ve şu an yapılabilen ilk 3 tarif."""
+    return render(request, 'dolap/ana_sayfa.html', {'ozet': ozet.ana_sayfa_ozeti()})
 
 
 def stok_sayfasi(request):
@@ -22,6 +22,7 @@ def stok_sayfasi(request):
         satirlar.append({
             'kalem': kalem,
             'ad': ad_gorunumu(kalem.malzeme.ad),
+            'emoji': emoji.malzeme_emojisi(kalem.malzeme.ad),
             'miktar': birimler.sayi_yazisi(kalem.miktar),
             'kcal': kalori.tahmini_kalori(kalem.malzeme, kalem.miktar, kalem.birim),
         })
@@ -84,15 +85,26 @@ def _eksik_yazilari(eksikler):
     yazilar = []
     for eksik in eksikler:
         yazilar.append(
-            ad_gorunumu(eksik['ad']) + ': ' + birimler.miktar_yazisi(eksik['eksik'], eksik['birim']) + ' eksik'
+            emoji.malzeme_emojisi(eksik['ad']) + ' ' + ad_gorunumu(eksik['ad']) + ': ' + birimler.miktar_yazisi(eksik['eksik'], eksik['birim']) + ' eksik'
             + ' (stokta ' + birimler.miktar_yazisi(eksik['stokta'], eksik['birim']) + ')'
         )
     return yazilar
 
 
 def tarifler_sayfasi(request):
-    """Tarifleri ikiye ayırır: şimdi yapılabilenler ve biraz alışverişle yapılabilenler."""
+    """Tarifleri ikiye ayırır: şimdi yapılabilenler ve biraz alışverişle yapılabilenler.
+
+    Adresteki ?ara=...&kategori=... ile arama ve kategori filtresi uygulanır.
+    """
+    form = TarifAramaForm(request.GET)
+    arama = ''
+    kategori = ''
+    if form.is_valid():
+        arama = form.cleaned_data['ara']
+        kategori = form.cleaned_data['kategori']
+
     tarifler = Tarif.objects.prefetch_related('malzemeler__malzeme')
+    tarifler = tarif_arama.tarifleri_filtrele(tarifler, arama, kategori)
     sonuclar = tarif_eslestirme.tarifleri_sirala(tarifler, stok.stok_sozlugu())
 
     yapilabilenler = []
@@ -100,6 +112,7 @@ def tarifler_sayfasi(request):
     for sonuc in sonuclar:
         kart = {
             'tarif': sonuc['tarif'],
+            'emoji': emoji.tarif_emojisi(sonuc['tarif'].ad),
             'hata': sonuc['hata'],
             'oneri': '',
             'eksikler': _eksik_yazilari(sonuc['eksikler']),
@@ -114,6 +127,9 @@ def tarifler_sayfasi(request):
             alisverisle.append(kart)
 
     return render(request, 'dolap/tarifler.html', {
+        'form': form,
+        'filtre_var': arama != '' or kategori != '',
+        'bulunan_sayisi': len(sonuclar),
         'yapilabilenler': yapilabilenler,
         'alisverisle': alisverisle,
     })
@@ -163,6 +179,7 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
         ad = tarif_malzemesi.malzeme.ad
         satir = {
             'ad': ad_gorunumu(ad),
+            'emoji': emoji.malzeme_emojisi(ad),
             'miktar': birimler.miktar_yazisi(tarif_malzemesi.miktar, tarif_malzemesi.birim),
             'var': ad not in eksik_adlari,
             'eksik': '',
@@ -174,6 +191,7 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
 
     return render(request, 'dolap/tarif_detay.html', {
         'tarif': tarif,
+        'tarif_emoji': emoji.tarif_emojisi(tarif.ad),
         'satirlar': satirlar,
         'hata': hata,
         'oneri': tarif_eslestirme.oneri_cumlesi(tarif, eksikler),

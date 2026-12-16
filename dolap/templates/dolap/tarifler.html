@@ -1,14 +1,50 @@
 {% extends 'dolap/base.html' %}
+{% load static %}
+
+{% block baslik %}Tarifler · Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
-<h1>Tarifler</h1>
+<h1>🍳 Tarifler</h1>
 
-<h2>Şimdi yapabileceklerin</h2>
+<!-- Arama ve kategori filtresi: GET ile gönderilir, adres ?ara=...&kategori=... olur -->
+<form method="get" class="arama-formu">
+    {{ form.ara }}
+    <!-- Kategori seçilince formu hemen gönder (Ara düğmesine basmaya gerek kalmasın) -->
+    <select name="kategori" onchange="this.form.submit()" aria-label="Kategori">
+        {% for deger, yazi in form.fields.kategori.choices %}
+        <option value="{{ deger }}" {% if form.kategori.value == deger %}selected{% endif %}>{{ yazi }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="dugme">Ara</button>
+    {% if filtre_var %}
+    <a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">Temizle</a>
+    {% endif %}
+</form>
+
+{% if filtre_var %}
+<p class="sonuc-sayisi">{{ bulunan_sayisi }} tarif bulundu.</p>
+{% endif %}
+
+{% if filtre_var and bulunan_sayisi == 0 %}
+<div class="bos-durum">
+    <p>Aramana uyan tarif yok. Başka bir kelime dene ya da kategoriyi "Tüm kategoriler" yap.</p>
+</div>
+{% else %}
+
+<h2 id="simdi">Şimdi yapabileceklerin</h2>
 {% if yapilabilenler %}
 <div class="kartlar">
     {% for kart in yapilabilenler %}
     <a class="kart yesil" href="{% url 'tarif_detay' kart.tarif.pk %}">
+        {% if kart.tarif.fotograf %}
+        <img class="kart-fotografi" src="{% static kart.tarif.fotograf %}" alt="{{ kart.tarif.ad }}">
+        {% endif %}
+        <span class="etiket">{{ kart.tarif.get_kategori_display }}</span>
+        {% if kart.tarif.fotograf %}
         <h3>{{ kart.tarif.ad }}</h3>
+        {% else %}
+        <h3><span class="emoji">{{ kart.emoji }}</span> {{ kart.tarif.ad }}</h3>
+        {% endif %}
         <p>{{ kart.tarif.aciklama }}</p>
     </a>
     {% endfor %}
@@ -17,12 +53,20 @@
 <p>Stoktaki malzemelerle şu an tam yapılabilen bir tarif yok.</p>
 {% endif %}
 
-<h2>Biraz alışverişle yapabileceklerin</h2>
+<h2 id="alisveris">Biraz alışverişle yapabileceklerin</h2>
 {% if alisverisle %}
 <div class="kartlar">
     {% for kart in alisverisle %}
     <a class="kart{% if kart.hata %} gri{% endif %}" href="{% url 'tarif_detay' kart.tarif.pk %}">
+        {% if kart.tarif.fotograf %}
+        <img class="kart-fotografi" src="{% static kart.tarif.fotograf %}" alt="{{ kart.tarif.ad }}">
+        {% endif %}
+        <span class="etiket">{{ kart.tarif.get_kategori_display }}</span>
+        {% if kart.tarif.fotograf %}
         <h3>{{ kart.tarif.ad }}</h3>
+        {% else %}
+        <h3><span class="emoji">{{ kart.emoji }}</span> {{ kart.tarif.ad }}</h3>
+        {% endif %}
         {% if kart.hata %}
         <p class="oneri yok">Gramaj bilinmiyor</p>
         <p>{{ kart.hata }}</p>
@@ -39,5 +83,7 @@
 </div>
 {% else %}
 <p>Eksik malzemesi olan tarif yok.</p>
+{% endif %}
+
 {% endif %}
 {% endblock %}

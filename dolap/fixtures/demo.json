@@ -130,6 +130,296 @@
     }
   },
   {
+    "model": "dolap.malzeme",
+    "pk": 14,
+    "fields": {
+      "ad": "sucuk",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 450
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 15,
+    "fields": {
+      "ad": "yoğurt",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 61
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 16,
+    "fields": {
+      "ad": "sarımsak",
+      "varsayilan_birim": "adet",
+      "adet_gram": 3,
+      "kalori_100g": 149
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 17,
+    "fields": {
+      "ad": "yufka",
+      "varsayilan_birim": "adet",
+      "adet_gram": 160,
+      "kalori_100g": 299
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 18,
+    "fields": {
+      "ad": "maydanoz",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 36
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 19,
+    "fields": {
+      "ad": "sıvı yağ",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 884
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 20,
+    "fields": {
+      "ad": "kırmızı mercimek",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 358
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 21,
+    "fields": {
+      "ad": "bulgur",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 342
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 22,
+    "fields": {
+      "ad": "domates salçası",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 82
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 23,
+    "fields": {
+      "ad": "kuru nane",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 285
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 24,
+    "fields": {
+      "ad": "pul biber",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 318
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 25,
+    "fields": {
+      "ad": "patlıcan",
+      "varsayilan_birim": "adet",
+      "adet_gram": 250,
+      "kalori_100g": 25
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 26,
+    "fields": {
+      "ad": "kıyma",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 254
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 27,
+    "fields": {
+      "ad": "kuru fasulye",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 333
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 28,
+    "fields": {
+      "ad": "nohut",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 378
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 29,
+    "fields": {
+      "ad": "tavuk göğsü",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 120
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 30,
+    "fields": {
+      "ad": "taze fasulye",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 31
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 31,
+    "fields": {
+      "ad": "pırasa",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 61
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 32,
+    "fields": {
+      "ad": "havuç",
+      "varsayilan_birim": "adet",
+      "adet_gram": 60,
+      "kalori_100g": 41
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 33,
+    "fields": {
+      "ad": "asma yaprağı",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 93
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 34,
+    "fields": {
+      "ad": "şehriye",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 371
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 35,
+    "fields": {
+      "ad": "limon",
+      "varsayilan_birim": "adet",
+      "adet_gram": 100,
+      "kalori_100g": 29
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 36,
+    "fields": {
+      "ad": "taze soğan",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 32
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 37,
+    "fields": {
+      "ad": "ekmek",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 266
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 38,
+    "fields": {
+      "ad": "irmik",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 360
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 39,
+    "fields": {
+      "ad": "şeker",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 387
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 40,
+    "fields": {
+      "ad": "bal kabağı",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 26
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 41,
+    "fields": {
+      "ad": "ceviz",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 654
+    }
+  },
+  {
+    "model": "dolap.malzeme",
+    "pk": 42,
+    "fields": {
+      "ad": "pirinç unu",
+      "varsayilan_birim": "gram",
+      "adet_gram": 0,
+      "kalori_100g": 366
+    }
+  },
+  {
     "model": "dolap.stokkalemi",
     "pk": 1,
     "fields": {
@@ -206,8 +496,13 @@
     "pk": 1,
     "fields": {
       "ad": "Menemen",
+      "kategori": "kahvalti",
       "aciklama": "Domatesli, biberli klasik yumurta yemeği.",
-      "yapilis": "1. Soğanı ve biberi doğra, zeytinyağında 3-4 dakika kavur.\n2. Doğranmış domatesleri ekle, suyunu çekene kadar pişir.\n3. Yumurtaları kır, hafifçe karıştırıp 2-3 dakika pişir.\n4. Sıcak servis et."
+      "yapilis": "1. Soğanı ve biberi doğra, zeytinyağında 3-4 dakika kavur.\n2. Doğranmış domatesleri ekle, suyunu çekene kadar pişir.\n3. Yumurtaları kır, hafifçe karıştırıp 2-3 dakika pişir.\n4. Sıcak servis et.",
+      "fotograf": "dolap/tarifler/menemen.jpg",
+      "fotograf_yazar": "Викисамка",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:My_breakfast_menemen.jpg"
     }
   },
   {
@@ -265,8 +560,13 @@
     "pk": 2,
     "fields": {
       "ad": "Omlet",
+      "kategori": "kahvalti",
       "aciklama": "Peynirli, tereyağında pişen hızlı kahvaltılık.",
-      "yapilis": "1. Yumurtaları bir kapta çırp.\n2. Tereyağını tavada erit, yumurtaları dök.\n3. Peyniri üzerine ufala, kenarları pişince ikiye katla.\n4. 1 dakika daha pişirip servis et."
+      "yapilis": "1. Yumurtaları bir kapta çırp.\n2. Tereyağını tavada erit, yumurtaları dök.\n3. Peyniri üzerine ufala, kenarları pişince ikiye katla.\n4. 1 dakika daha pişirip servis et.",
+      "fotograf": "dolap/tarifler/omlet.jpg",
+      "fotograf_yazar": "Renee Comet (photographer)",
+      "fotograf_lisans": "Public domain",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:FoodOmelete.jpg"
     }
   },
   {
@@ -304,8 +604,13 @@
     "pk": 3,
     "fields": {
       "ad": "Çoban Salata",
+      "kategori": "salata",
       "aciklama": "Taze sebzelerle ferah bir salata.",
-      "yapilis": "1. Domates, salatalık, soğan ve biberi küçük küpler halinde doğra.\n2. Hepsini bir kapta karıştır.\n3. Zeytinyağı ve tuz ekleyip servis et."
+      "yapilis": "1. Domates, salatalık, soğan ve biberi küçük küpler halinde doğra.\n2. Hepsini bir kapta karıştır.\n3. Zeytinyağı ve tuz ekleyip servis et.",
+      "fotograf": "dolap/tarifler/coban-salata.jpg",
+      "fotograf_yazar": "angela n. from Washington, DC",
+      "fotograf_lisans": "CC BY 2.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Shepherd%27s_salad,_Beyoglu_(2275153309).jpg"
     }
   },
   {
@@ -363,8 +668,13 @@
     "pk": 4,
     "fields": {
       "ad": "Peynirli Makarna",
+      "kategori": "pilav_makarna",
       "aciklama": "Tereyağlı, peynirli pratik makarna.",
-      "yapilis": "1. Makarnayı tuzlu kaynar suda paketteki süre kadar haşla, süz.\n2. Tereyağını sıcak makarnaya ekleyip karıştır.\n3. Peyniri ufalayıp üzerine serp, sıcak servis et."
+      "yapilis": "1. Makarnayı tuzlu kaynar suda paketteki süre kadar haşla, süz.\n2. Tereyağını sıcak makarnaya ekleyip karıştır.\n3. Peyniri ufalayıp üzerine serp, sıcak servis et.",
+      "fotograf": "dolap/tarifler/peynirli-makarna.jpg",
+      "fotograf_yazar": "Texasfoodgawker",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Original_Mac_n_Cheese_.jpg"
     }
   },
   {
@@ -402,8 +712,13 @@
     "pk": 5,
     "fields": {
       "ad": "Fırın Patates",
+      "kategori": "ana_yemek",
       "aciklama": "Zeytinyağlı, çıtır fırın patatesi.",
-      "yapilis": "1. Fırını 200 °C'ye ısıt.\n2. Patatesleri kabuklu olarak dilimle.\n3. Zeytinyağı ve tuzla harmanla, tepsiye diz.\n4. 35-40 dakika kızarana kadar pişir."
+      "yapilis": "1. Fırını 200 °C'ye ısıt.\n2. Patatesleri kabuklu olarak dilimle.\n3. Zeytinyağı ve tuzla harmanla, tepsiye diz.\n4. 35-40 dakika kızarana kadar pişir.",
+      "fotograf": "dolap/tarifler/firin-patates.jpg",
+      "fotograf_yazar": "Renee Comet (photographer)",
+      "fotograf_lisans": "Public domain",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:BakedPotatoWithButter.jpg"
     }
   },
   {
@@ -431,8 +746,13 @@
     "pk": 6,
     "fields": {
       "ad": "Sade Pilav",
+      "kategori": "pilav_makarna",
       "aciklama": "Tane tane tereyağlı pirinç pilavı.",
-      "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Tereyağını erit, pirinci 3-4 dakika kavur.\n3. 1,5 su bardağı sıcak su ve tuz ekle.\n4. Kısık ateşte suyunu çekene kadar pişir, 10 dakika demlendir."
+      "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Tereyağını erit, pirinci 3-4 dakika kavur.\n3. 1,5 su bardağı sıcak su ve tuz ekle.\n4. Kısık ateşte suyunu çekene kadar pişir, 10 dakika demlendir.",
+      "fotograf": "dolap/tarifler/sade-pilav.jpg",
+      "fotograf_yazar": "E4024",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Pilaf_of_Turkey_(as_accompany_dish).jpg"
     }
   },
   {
@@ -452,6 +772,1726 @@
       "tarif": 6,
       "malzeme": 12,
       "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 7,
+    "fields": {
+      "ad": "Sucuklu Yumurta",
+      "kategori": "kahvalti",
+      "aciklama": "Tereyağında kızaran sucuğun üzerine kırılan yumurta.",
+      "yapilis": "1. Sucuğu ince dilimle.\n2. Tereyağını tavada erit, sucukları iki yüzü kızarana kadar çevir.\n3. Yumurtaları üzerine kır, beyazı pişene kadar kapağı kapalı pişir.",
+      "fotograf": "dolap/tarifler/sucuklu-yumurta.jpg",
+      "fotograf_yazar": "E4024",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Sucuklu_yumurta.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 21,
+    "fields": {
+      "tarif": 7,
+      "malzeme": 14,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 22,
+    "fields": {
+      "tarif": 7,
+      "malzeme": 3,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 23,
+    "fields": {
+      "tarif": 7,
+      "malzeme": 12,
+      "miktar": 10,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 8,
+    "fields": {
+      "ad": "Çılbır",
+      "kategori": "kahvalti",
+      "aciklama": "Sarımsaklı yoğurt üzerinde poşe yumurta, pul biberli tereyağıyla.",
+      "yapilis": "1. Yoğurdu ezilmiş sarımsakla çırp, tabağa yay.\n2. Kaynayan sirkeli suda yumurtaları 3 dakika poşe et.\n3. Yumurtaları yoğurdun üzerine koy.\n4. Tereyağında pul biberi kızdır ve üzerine gezdir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 24,
+    "fields": {
+      "tarif": 8,
+      "malzeme": 3,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 25,
+    "fields": {
+      "tarif": 8,
+      "malzeme": 15,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 26,
+    "fields": {
+      "tarif": 8,
+      "malzeme": 16,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 27,
+    "fields": {
+      "tarif": 8,
+      "malzeme": 12,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 28,
+    "fields": {
+      "tarif": 8,
+      "malzeme": 24,
+      "miktar": 3,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 9,
+    "fields": {
+      "ad": "Sigara Böreği",
+      "kategori": "kahvalti",
+      "aciklama": "Peynirli, maydanozlu, çıtır kızarmış yufka ruloları.",
+      "yapilis": "1. Peyniri ezip ince kıyılmış maydanozla karıştır.\n2. Yufkaları üçgen dilimlere kes.\n3. Geniş kenara harçtan koy, kenarları içe katlayıp sigara gibi sar.\n4. Kızgın yağda iki yüzü altın rengi olana kadar kızart.",
+      "fotograf": "dolap/tarifler/sigara-boregi.jpg",
+      "fotograf_yazar": "CMoi",
+      "fotograf_lisans": "CC BY-SA 3.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Sigara_B%C3%B6re%C4%9Fi.JPG"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 29,
+    "fields": {
+      "tarif": 9,
+      "malzeme": 17,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 30,
+    "fields": {
+      "tarif": 9,
+      "malzeme": 7,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 31,
+    "fields": {
+      "tarif": 9,
+      "malzeme": 18,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 32,
+    "fields": {
+      "tarif": 9,
+      "malzeme": 19,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 10,
+    "fields": {
+      "ad": "Mercimek Çorbası",
+      "kategori": "corba",
+      "aciklama": "Kırmızı mercimekle yapılan klasik, kadifemsi çorba.",
+      "yapilis": "1. Soğanı tereyağında kavur.\n2. Doğranmış havuç ve patatesi ekle, 2 dakika çevir.\n3. Yıkanmış mercimeği ve 1,5 litre sıcak suyu ekle, mercimek dağılana kadar pişir.\n4. Blenderdan geçir, limonla servis et.",
+      "fotograf": "dolap/tarifler/mercimek-corbasi.jpg",
+      "fotograf_yazar": "Stolbovsky",
+      "fotograf_lisans": "CC BY-SA 3.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Mercimek_soup_Istanbul.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 33,
+    "fields": {
+      "tarif": 10,
+      "malzeme": 20,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 34,
+    "fields": {
+      "tarif": 10,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 35,
+    "fields": {
+      "tarif": 10,
+      "malzeme": 32,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 36,
+    "fields": {
+      "tarif": 10,
+      "malzeme": 5,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 37,
+    "fields": {
+      "tarif": 10,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 11,
+    "fields": {
+      "ad": "Ezogelin Çorbası",
+      "kategori": "corba",
+      "aciklama": "Mercimek, bulgur ve pirinçle yapılan naneli, salçalı çorba.",
+      "yapilis": "1. Soğanı tereyağında kavur, salçayı ekle.\n2. Mercimek, bulgur ve pirinci ekleyip çevir.\n3. 1,5 litre sıcak su ekle, 30 dakika pişir.\n4. Kuru nane ve pul biber ekleyip 5 dakika daha kaynat.",
+      "fotograf": "dolap/tarifler/ezogelin-corbasi.jpg",
+      "fotograf_yazar": "Matt Krause from Istanbul, Turkey",
+      "fotograf_lisans": "CC BY 2.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Ezogelin_soup,_bread,_and_water.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 38,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 20,
+      "miktar": 150,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 39,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 21,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 40,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 9,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 41,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 42,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 22,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 43,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 44,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 23,
+      "miktar": 5,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 45,
+    "fields": {
+      "tarif": 11,
+      "malzeme": 24,
+      "miktar": 3,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 12,
+    "fields": {
+      "ad": "Yayla Çorbası",
+      "kategori": "corba",
+      "aciklama": "Yoğurtlu, pirinçli, naneli tereyağlı çorba.",
+      "yapilis": "1. Pirinci 1 litre suda yumuşayana kadar haşla.\n2. Yoğurt, yumurta ve unu çırp; sıcak çorbadan alıp ılıştır.\n3. Karışımı çorbaya ekle, sürekli karıştırarak kaynat.\n4. Tereyağında naneyi kızdırıp üzerine dök.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 46,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 15,
+      "miktar": 300,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 47,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 9,
+      "miktar": 60,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 48,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 3,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 49,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 10,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 50,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 12,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 51,
+    "fields": {
+      "tarif": 12,
+      "malzeme": 23,
+      "miktar": 5,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 13,
+    "fields": {
+      "ad": "Domates Çorbası",
+      "kategori": "corba",
+      "aciklama": "Taze domatesle yapılan sütlü, kremamsı çorba.",
+      "yapilis": "1. Unu tereyağında 2 dakika kavur.\n2. Rendelenmiş domatesleri ekle, 10 dakika pişir.\n3. 1 litre sıcak su ekle, 15 dakika kaynat.\n4. Sütü ekle, blenderdan geçirip bir taşım kaynat.",
+      "fotograf": "dolap/tarifler/domates-corbasi.jpg",
+      "fotograf_yazar": "Ella Olsson from Stockholm, Sweden",
+      "fotograf_lisans": "CC BY 2.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Tomato_soup,_plant-based_(44040252791).jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 52,
+    "fields": {
+      "tarif": 13,
+      "malzeme": 2,
+      "miktar": 5,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 53,
+    "fields": {
+      "tarif": 13,
+      "malzeme": 10,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 54,
+    "fields": {
+      "tarif": 13,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 55,
+    "fields": {
+      "tarif": 13,
+      "malzeme": 11,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 14,
+    "fields": {
+      "ad": "Karnıyarık",
+      "kategori": "ana_yemek",
+      "aciklama": "Kızarmış patlıcanların içine kıymalı harç doldurulup fırınlanır.",
+      "yapilis": "1. Patlıcanları alacalı soy, kızgın yağda kızart.\n2. Kıymayı soğanla kavur; doğranmış biber, domates, sarımsak ve salçayı ekle.\n3. Patlıcanları ortadan yar, harcı doldur.\n4. Üzerine domates ve biber dilimleri koy, 180 °C fırında 25 dakika pişir.",
+      "fotograf": "dolap/tarifler/karniyarik.jpg",
+      "fotograf_yazar": "William Neuheisel from DC, US",
+      "fotograf_lisans": "CC BY 2.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Karn%C4%B1yar%C4%B1k_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421044715).jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 56,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 25,
+      "miktar": 4,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 57,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 26,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 58,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 59,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 60,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 4,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 61,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 16,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 62,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 22,
+      "miktar": 15,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 63,
+    "fields": {
+      "tarif": 14,
+      "malzeme": 19,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 15,
+    "fields": {
+      "ad": "Kuru Fasulye",
+      "kategori": "ana_yemek",
+      "aciklama": "Salçalı, tereyağlı klasik kuru fasulye yemeği.",
+      "yapilis": "1. Fasulyeyi bir gece önceden ıslat, haşlayıp süz.\n2. Soğanı tereyağında kavur, salçayı ekle.\n3. Fasulyeyi ve üzerini geçecek kadar sıcak su ekle.\n4. Kısık ateşte 45 dakika pişir.",
+      "fotograf": "dolap/tarifler/kuru-fasulye.jpg",
+      "fotograf_yazar": "Miansari66",
+      "fotograf_lisans": "CC0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Kuru_Fasulye...JPG"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 64,
+    "fields": {
+      "tarif": 15,
+      "malzeme": 27,
+      "miktar": 300,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 65,
+    "fields": {
+      "tarif": 15,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 66,
+    "fields": {
+      "tarif": 15,
+      "malzeme": 22,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 67,
+    "fields": {
+      "tarif": 15,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 16,
+    "fields": {
+      "ad": "İzmir Köfte",
+      "kategori": "ana_yemek",
+      "aciklama": "Patates, biber ve domatesle fırında salçalı soslu köfte.",
+      "yapilis": "1. Kıyma, ıslatılmış ekmek, yumurta ve rendelenmiş soğanı yoğur, köfte şekli ver.\n2. Köfteleri ve elma dilim patatesleri hafifçe kızart.\n3. Tepsiye köfte, patates, biber ve domatesleri diz.\n4. Salçayı sıcak suyla açıp üzerine dök, 200 °C fırında 30 dakika pişir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 68,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 26,
+      "miktar": 400,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 69,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 37,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 70,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 3,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 71,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 72,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 5,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 73,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 4,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 74,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 75,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 22,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 76,
+    "fields": {
+      "tarif": 16,
+      "malzeme": 19,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 17,
+    "fields": {
+      "ad": "Tavuk Sote",
+      "kategori": "ana_yemek",
+      "aciklama": "Biberli, domatesli, tavada pişen pratik tavuk yemeği.",
+      "yapilis": "1. Tavuğu kuşbaşı doğra, yağda suyunu çekene kadar sotele.\n2. Soğan ve sarımsağı ekle, 2 dakika çevir.\n3. Biber ve domatesleri ekle.\n4. Kapağı kapalı 15 dakika pişir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 77,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 29,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 78,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 4,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 79,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 80,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 81,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 16,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 82,
+    "fields": {
+      "tarif": 17,
+      "malzeme": 19,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 18,
+    "fields": {
+      "ad": "Nohut Yemeği",
+      "kategori": "ana_yemek",
+      "aciklama": "Tereyağlı, salçalı, ev usulü nohut.",
+      "yapilis": "1. Nohutu bir gece önceden ıslat, haşla.\n2. Soğanı tereyağında kavur, salça ve rendelenmiş domatesi ekle.\n3. Nohutu ve üzerini geçecek kadar sıcak su ekle.\n4. Kısık ateşte 30 dakika pişir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 83,
+    "fields": {
+      "tarif": 18,
+      "malzeme": 28,
+      "miktar": 300,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 84,
+    "fields": {
+      "tarif": 18,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 85,
+    "fields": {
+      "tarif": 18,
+      "malzeme": 2,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 86,
+    "fields": {
+      "tarif": 18,
+      "malzeme": 22,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 87,
+    "fields": {
+      "tarif": 18,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 19,
+    "fields": {
+      "ad": "Zeytinyağlı Taze Fasulye",
+      "kategori": "zeytinyagli",
+      "aciklama": "Domatesli, soğanlı, soğuk servis edilen taze fasulye.",
+      "yapilis": "1. Fasulyelerin uçlarını kes, ikiye böl.\n2. Soğanı zeytinyağında öldür, fasulyeyi ekle.\n3. Doğranmış domates, şeker ve yarım su bardağı su ekle.\n4. Kısık ateşte 40 dakika pişir, soğuk servis et.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 88,
+    "fields": {
+      "tarif": 19,
+      "malzeme": 30,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 89,
+    "fields": {
+      "tarif": 19,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 90,
+    "fields": {
+      "tarif": 19,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 91,
+    "fields": {
+      "tarif": 19,
+      "malzeme": 13,
+      "miktar": 60,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 92,
+    "fields": {
+      "tarif": 19,
+      "malzeme": 39,
+      "miktar": 5,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 20,
+    "fields": {
+      "ad": "Zeytinyağlı Pırasa",
+      "kategori": "zeytinyagli",
+      "aciklama": "Havuçlu, pirinçli, limonlu pırasa.",
+      "yapilis": "1. Pırasaları verev doğra, havucu halka halka kes.\n2. Zeytinyağında havuç ve pırasayı 5 dakika çevir.\n3. Pirinç ve 1 su bardağı sıcak su ekle.\n4. Kısık ateşte 30 dakika pişir, limon sıkıp soğuk servis et.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 93,
+    "fields": {
+      "tarif": 20,
+      "malzeme": 31,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 94,
+    "fields": {
+      "tarif": 20,
+      "malzeme": 32,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 95,
+    "fields": {
+      "tarif": 20,
+      "malzeme": 9,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 96,
+    "fields": {
+      "tarif": 20,
+      "malzeme": 13,
+      "miktar": 60,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 97,
+    "fields": {
+      "tarif": 20,
+      "malzeme": 35,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 21,
+    "fields": {
+      "ad": "İmam Bayıldı",
+      "kategori": "zeytinyagli",
+      "aciklama": "Soğanlı, sarımsaklı, domatesli harçla doldurulmuş zeytinyağlı patlıcan.",
+      "yapilis": "1. Patlıcanları alacalı soy, zeytinyağında hafifçe kızart.\n2. Soğan ve sarımsağı zeytinyağında öldür, domates, maydanoz ve şekeri ekle.\n3. Patlıcanları yar, harcı doldur.\n4. Az suyla kısık ateşte 30 dakika pişir, soğuk servis et.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 98,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 25,
+      "miktar": 4,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 99,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 1,
+      "miktar": 3,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 100,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 2,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 101,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 16,
+      "miktar": 4,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 102,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 18,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 103,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 13,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 104,
+    "fields": {
+      "tarif": 21,
+      "malzeme": 39,
+      "miktar": 5,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 22,
+    "fields": {
+      "ad": "Yaprak Sarma",
+      "kategori": "zeytinyagli",
+      "aciklama": "Pirinçli, naneli, limonlu zeytinyağlı asma yaprağı sarması.",
+      "yapilis": "1. Soğanı zeytinyağında kavur, pirinç ve naneyi ekleyip iç harcı hazırla.\n2. Yaprakları haşla, her yaprağa bir kaşık harç koyup sıkıca sar.\n3. Sarmaları tencereye diz, limon dilimleri ve 2 su bardağı su ekle.\n4. Üzerine tabak kapatıp kısık ateşte 45 dakika pişir.",
+      "fotograf": "dolap/tarifler/yaprak-sarma.jpg",
+      "fotograf_yazar": "Garrett Ziegler",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Vi%C5%9Fneli_Yaprak_Sarma.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 105,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 33,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 106,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 9,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 107,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 1,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 108,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 13,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 109,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 23,
+      "miktar": 5,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 110,
+    "fields": {
+      "tarif": 22,
+      "malzeme": 35,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 23,
+    "fields": {
+      "ad": "Bulgur Pilavı",
+      "kategori": "pilav_makarna",
+      "aciklama": "Biberli, domatesli, salçalı bulgur pilavı.",
+      "yapilis": "1. Soğan ve biberi tereyağında kavur.\n2. Salça ve rendelenmiş domatesi ekle.\n3. Bulguru ekleyip çevir, 2 su bardağı sıcak su ekle.\n4. Suyunu çekince ocaktan al, 10 dakika demlendir.",
+      "fotograf": "dolap/tarifler/bulgur-pilavi.jpg",
+      "fotograf_yazar": "Eylem Başak Ekinci from ankara/nicosia, turkey/kktc",
+      "fotograf_lisans": "CC BY-SA 2.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Bulgur_on_plate.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 111,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 21,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 112,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 113,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 4,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 114,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 2,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 115,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 22,
+      "miktar": 15,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 116,
+    "fields": {
+      "tarif": 23,
+      "malzeme": 12,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 24,
+    "fields": {
+      "ad": "Şehriyeli Pilav",
+      "kategori": "pilav_makarna",
+      "aciklama": "Tereyağında kavrulmuş şehriyeli pirinç pilavı.",
+      "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Şehriyeyi tereyağında pembeleşene kadar kavur.\n3. Pirinci ekle, 2 dakika çevir, 1,5 su bardağı sıcak su ekle.\n4. Suyunu çekince 15 dakika demlendir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 117,
+    "fields": {
+      "tarif": 24,
+      "malzeme": 9,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 118,
+    "fields": {
+      "tarif": 24,
+      "malzeme": 34,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 119,
+    "fields": {
+      "tarif": 24,
+      "malzeme": 12,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 25,
+    "fields": {
+      "ad": "Fırın Makarna",
+      "kategori": "pilav_makarna",
+      "aciklama": "Beşamel soslu, peynirli fırında makarna.",
+      "yapilis": "1. Makarnayı haşlayıp süz.\n2. Tereyağında unu kavur, sütü ekleyerek beşamel yap; ılıyınca yumurtaları çırpıp ekle.\n3. Makarnayı sosla karıştırıp tepsiye yay.\n4. Üzerine peynir serp, 180 °C fırında 30 dakika pişir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 120,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 8,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 121,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 11,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 122,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 10,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 123,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 12,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 124,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 3,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 125,
+    "fields": {
+      "tarif": 25,
+      "malzeme": 7,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 26,
+    "fields": {
+      "ad": "Kısır",
+      "kategori": "salata",
+      "aciklama": "İnce bulgurla yapılan salçalı, yeşillikli, limonlu salata.",
+      "yapilis": "1. Bulguru 1 su bardağı kaynar suyla ıslatıp 15 dakika beklet.\n2. Salça ve pul biberi ekleyip yoğur.\n3. İnce doğranmış taze soğan, maydanoz, domates ve salatalığı ekle.\n4. Limon suyu ve zeytinyağıyla karıştır.",
+      "fotograf": "dolap/tarifler/kisir.jpg",
+      "fotograf_yazar": "Noumenon",
+      "fotograf_lisans": "CC BY-SA 3.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Kisir.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 126,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 21,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 127,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 22,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 128,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 36,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 129,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 18,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 130,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 2,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 131,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 6,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 132,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 35,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 133,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 13,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 134,
+    "fields": {
+      "tarif": 26,
+      "malzeme": 24,
+      "miktar": 3,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 27,
+    "fields": {
+      "ad": "Piyaz",
+      "kategori": "salata",
+      "aciklama": "Haşlanmış kuru fasulyeyle soğanlı, yumurtalı salata.",
+      "yapilis": "1. Haşlanmış fasulyeyi süzüp soğut.\n2. Soğanı piyazlık doğra, maydanozu kıy.\n3. Fasulye, soğan, maydanoz ve doğranmış domatesi karıştır.\n4. Limon ve zeytinyağı ekle, üzerine haşlanmış yumurta dilimleri koy.",
+      "fotograf": "dolap/tarifler/piyaz.jpg",
+      "fotograf_yazar": "Chapultepec",
+      "fotograf_lisans": "Public domain",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Piyaz_01.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 135,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 27,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 136,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 1,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 137,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 18,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 138,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 2,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 139,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 3,
+      "miktar": 2,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 140,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 13,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 141,
+    "fields": {
+      "tarif": 27,
+      "malzeme": 35,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 28,
+    "fields": {
+      "ad": "Patates Salatası",
+      "kategori": "salata",
+      "aciklama": "Haşlanmış patatesle taze soğanlı, limonlu salata.",
+      "yapilis": "1. Patatesleri kabuklu haşla, soyup küp doğra.\n2. Taze soğan ve maydanozu ince kıy.\n3. Hepsini karıştır.\n4. Limon suyu ve zeytinyağıyla tatlandır.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 142,
+    "fields": {
+      "tarif": 28,
+      "malzeme": 5,
+      "miktar": 4,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 143,
+    "fields": {
+      "tarif": 28,
+      "malzeme": 36,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 144,
+    "fields": {
+      "tarif": 28,
+      "malzeme": 18,
+      "miktar": 20,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 145,
+    "fields": {
+      "tarif": 28,
+      "malzeme": 13,
+      "miktar": 40,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 146,
+    "fields": {
+      "tarif": 28,
+      "malzeme": 35,
+      "miktar": 1,
+      "birim": "adet"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 29,
+    "fields": {
+      "ad": "Sütlaç",
+      "kategori": "tatli",
+      "aciklama": "Pirinçli, sütlü, soğuk servis edilen klasik tatlı.",
+      "yapilis": "1. Pirinci 1 su bardağı suda yumuşayana kadar haşla.\n2. Sütü ekle, kaynayınca şekeri ekle.\n3. Pirinç ununu az sütle açıp ekle, kıvam alana kadar karıştır.\n4. Kaselere paylaştır, soğuyunca servis et.",
+      "fotograf": "dolap/tarifler/sutlac.jpg",
+      "fotograf_yazar": "E4024",
+      "fotograf_lisans": "CC BY-SA 4.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:S%C3%BCtla%C3%A7_(Hamsik%C3%B6y).jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 147,
+    "fields": {
+      "tarif": 29,
+      "malzeme": 9,
+      "miktar": 50,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 148,
+    "fields": {
+      "tarif": 29,
+      "malzeme": 11,
+      "miktar": 1000,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 149,
+    "fields": {
+      "tarif": 29,
+      "malzeme": 39,
+      "miktar": 150,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 150,
+    "fields": {
+      "tarif": 29,
+      "malzeme": 42,
+      "miktar": 30,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 30,
+    "fields": {
+      "ad": "İrmik Helvası",
+      "kategori": "tatli",
+      "aciklama": "Tereyağında kavrulmuş, sütlü şerbetli irmik helvası.",
+      "yapilis": "1. İrmiği tereyağında kısık ateşte pembeleşene kadar kavur.\n2. Sütü ve şekeri ayrı bir tencerede ısıt.\n3. Sıcak sütü irmiğe dök, çekene kadar karıştır.\n4. Kapağı kapalı 10 dakika demlendir.",
+      "fotograf": "",
+      "fotograf_yazar": "",
+      "fotograf_lisans": "",
+      "fotograf_kaynak": ""
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 151,
+    "fields": {
+      "tarif": 30,
+      "malzeme": 38,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 152,
+    "fields": {
+      "tarif": 30,
+      "malzeme": 12,
+      "miktar": 100,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 153,
+    "fields": {
+      "tarif": 30,
+      "malzeme": 11,
+      "miktar": 500,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 154,
+    "fields": {
+      "tarif": 30,
+      "malzeme": 39,
+      "miktar": 200,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarif",
+    "pk": 31,
+    "fields": {
+      "ad": "Kabak Tatlısı",
+      "kategori": "tatli",
+      "aciklama": "Şekerle kendi suyunda pişen, cevizli bal kabağı tatlısı.",
+      "yapilis": "1. Bal kabağını soyup dilimle, tencereye diz.\n2. Üzerine şekeri serp, bir gece beklet.\n3. Kendi suyunda kısık ateşte 40 dakika pişir.\n4. Soğuyunca dövülmüş cevizle servis et.",
+      "fotograf": "dolap/tarifler/kabak-tatlisi.jpg",
+      "fotograf_yazar": "Biser Todorov",
+      "fotograf_lisans": "CC BY 3.0",
+      "fotograf_kaynak": "https://commons.wikimedia.org/wiki/File:Baked_pumpkin.jpg"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 155,
+    "fields": {
+      "tarif": 31,
+      "malzeme": 40,
+      "miktar": 1000,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 156,
+    "fields": {
+      "tarif": 31,
+      "malzeme": 39,
+      "miktar": 250,
+      "birim": "gram"
+    }
+  },
+  {
+    "model": "dolap.tarifmalzemesi",
+    "pk": 157,
+    "fields": {
+      "tarif": 31,
+      "malzeme": 41,
+      "miktar": 50,
       "birim": "gram"
     }
   }

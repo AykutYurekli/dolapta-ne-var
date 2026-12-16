@@ -1,6 +1,60 @@
 {% extends 'dolap/base.html' %}
+{% load static %}
 
 {% block icerik %}
-<h1>Dolapta Ne Var?</h1>
-<p class="giris">Akıllı mutfak asistanın: tezgâhının fotoğrafını yükle, malzemeleri tanıyalım, stoğuna ekleyelim ve elindekilerle ne yapabileceğini söyleyelim.</p>
+<!-- Karşılama alanı -->
+<section class="karsilama">
+    <div class="karsilama-emojiler" aria-hidden="true">🍅 🥚 🧅 🧀 🫑</div>
+    <h1>Dolapta Ne Var?</h1>
+    <p>Dolabındakini söyle, ne pişireceğini biz bulalım.</p>
+    <a class="dugme buyuk beyaz" href="{% url 'fotograftan_ekle' %}">📷 Fotoğrafla Ekle</a>
+</section>
+
+<!-- 4 özet kartı: tıklanınca ilgili sayfaya gider -->
+<section class="ozet-kartlari">
+    <a class="ozet-karti" href="{% url 'stok_sayfasi' %}">
+        <span class="ozet-emoji">🧺</span>
+        <span class="ozet-sayi">{{ ozet.malzeme_sayisi }}</span>
+        <span class="ozet-yazi">malzeme dolabında</span>
+    </a>
+    <a class="ozet-karti" href="{% url 'stok_sayfasi' %}">
+        <span class="ozet-emoji">🔥</span>
+        <span class="ozet-sayi">{{ ozet.toplam_kcal }}</span>
+        <span class="ozet-yazi">toplam tahmini kcal</span>
+    </a>
+    <a class="ozet-karti yesil" href="{% url 'tarifler_sayfasi' %}#simdi">
+        <span class="ozet-emoji">✅</span>
+        <span class="ozet-sayi">{{ ozet.yapilabilen_sayisi }}</span>
+        <span class="ozet-yazi">tarif şu an yapılabilir</span>
+    </a>
+    <a class="ozet-karti hardal" href="{% url 'tarifler_sayfasi' %}#alisveris">
+        <span class="ozet-emoji">🛒</span>
+        <span class="ozet-sayi">{{ ozet.az_eksikli_sayisi }}</span>
+        <span class="ozet-yazi">tarifin 1-2 malzemesi eksik</span>
+    </a>
+</section>
+
+<!-- Yapılabilen ilk 3 tarif -->
+<h2>Şu an yapabileceklerin</h2>
+{% if ozet.ilk_tarifler %}
+<div class="kartlar">
+    {% for kart in ozet.ilk_tarifler %}
+    <a class="kart tarif-karti" href="{% url 'tarif_detay' kart.tarif.pk %}">
+        {% if kart.tarif.fotograf %}
+        <img class="kart-fotografi" src="{% static kart.tarif.fotograf %}" alt="{{ kart.tarif.ad }}">
+        {% else %}
+        <span class="tarif-emoji">{{ kart.emoji }}</span>
+        {% endif %}
+        <h3>{{ kart.tarif.ad }}</h3>
+        <p>{{ kart.tarif.aciklama }}</p>
+        <span class="kart-baglanti">Tarife git →</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bos-durum">
+    <p>Dolabındakilerle şu an tam yapılabilen bir tarif yok.</p>
+    <a class="dugme" href="{% url 'tarifler_sayfasi' %}">Biraz alışverişle neler yapabilirsin?</a>
+</div>
+{% endif %}
 {% endblock %}

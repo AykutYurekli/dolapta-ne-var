@@ -1,7 +1,8 @@
-# Formlar: stoğa elle ekleme, düzenleme, fotoğraf yükleme ve fotoğraftan gelen tahminleri onaylama.
+# Formlar: stoğa elle ekleme, düzenleme, fotoğraf yükleme, fotoğraftan gelen tahminleri onaylama
+# ve tarif arama (arama kutusu + kategori).
 from django import forms
 
-from .models import BIRIM_SECENEKLERI
+from .models import BIRIM_SECENEKLERI, KATEGORI_SECENEKLERI
 
 
 class StokEkleForm(forms.Form):
@@ -40,6 +41,18 @@ class OnaySatiriForm(forms.Form):
 
 # Onay tablosu: tanınan satırlar + kullanıcının doldurabileceği 3 boş satır
 OnayFormSeti = forms.formset_factory(OnaySatiriForm, extra=3)
+
+
+class TarifAramaForm(forms.Form):
+    """Tarifler sayfasındaki arama kutusu ve kategori seçimi (ikisi de boş bırakılabilir)."""
+    ara = forms.CharField(
+        label='Ara', max_length=100, required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Tarif ya da malzeme ara (örn. yumurta)', 'type': 'search'}),
+    )
+    kategori = forms.ChoiceField(
+        label='Kategori', required=False,
+        choices=[('', 'Tüm kategoriler')] + KATEGORI_SECENEKLERI,
+    )
 
 
 class StokDuzenleForm(forms.Form):

@@ -8,12 +8,21 @@
     <link rel="stylesheet" href="{% static 'dolap/style.css' %}">
 </head>
 <body>
+    {% comment %}
+        Aktif sayfa: adresin adına (url name) bakılır. Örn. stok_sayfasi, stok_ekle, stok_duzenle
+        adlarının hepsinde "stok" geçtiği için "Dolabım" vurgulanır.
+    {% endcomment %}
+    {% with sayfa=request.resolver_match.url_name %}
     <nav class="menu">
-        <a class="logo" href="{% url 'ana_sayfa' %}">Dolapta Ne Var?</a>
-        <a href="{% url 'stok_sayfasi' %}">Stok</a>
-        <a href="{% url 'fotograftan_ekle' %}">Fotoğraftan Ekle</a>
-        <a href="{% url 'tarifler_sayfasi' %}">Tarifler</a>
+        <a class="logo" href="{% url 'ana_sayfa' %}">🍅 Dolapta Ne Var?</a>
+        <div class="menu-baglantilari">
+            <a href="{% url 'ana_sayfa' %}" {% if sayfa == 'ana_sayfa' %}class="aktif"{% endif %}>Ana sayfa</a>
+            <a href="{% url 'stok_sayfasi' %}" {% if 'stok' in sayfa %}class="aktif"{% endif %}>Dolabım</a>
+            <a href="{% url 'tarifler_sayfasi' %}" {% if 'tarif' in sayfa or sayfa == 'yemegi_yaptim' %}class="aktif"{% endif %}>Tarifler</a>
+            <a href="{% url 'fotograftan_ekle' %}" {% if 'fotograf' in sayfa %}class="aktif"{% endif %}>📷 Fotoğrafla Ekle</a>
+        </div>
     </nav>
+    {% endwith %}
 
     <main class="icerik">
         {% if messages %}

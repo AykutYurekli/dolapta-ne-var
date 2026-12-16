@@ -56,11 +56,29 @@ class StokKalemi(models.Model):
         return f'{self.malzeme.ad}: {self.miktar} {self.birim}'
 
 
+KATEGORI_SECENEKLERI = [
+    ('kahvalti', 'Kahvaltılık'),
+    ('corba', 'Çorba'),
+    ('ana_yemek', 'Ana yemek'),
+    ('zeytinyagli', 'Zeytinyağlı'),
+    ('pilav_makarna', 'Pilav ve makarna'),
+    ('salata', 'Salata'),
+    ('tatli', 'Tatlı'),
+]
+
+
 class Tarif(models.Model):
-    """Bir yemek tarifi: adı, kısa açıklaması ve yapılışı."""
+    """Bir yemek tarifi: adı, kategorisi, kısa açıklaması, yapılışı ve (varsa) fotoğrafı."""
     ad = models.CharField(max_length=100, unique=True)
+    kategori = models.CharField(max_length=20, choices=KATEGORI_SECENEKLERI, default='ana_yemek')
     aciklama = models.CharField(max_length=200, blank=True)
     yapilis = models.TextField()
+    # static klasöründeki fotoğrafın yolu, örn. "dolap/tarifler/menemen.jpg". Boşsa emoji gösterilir.
+    # python manage.py fotograf_indir komutu doldurur; yazar, lisans ve kaynak da onunla birlikte yazılır.
+    fotograf = models.CharField(max_length=200, blank=True, default='')
+    fotograf_yazar = models.CharField(max_length=200, blank=True, default='')
+    fotograf_lisans = models.CharField(max_length=100, blank=True, default='')
+    fotograf_kaynak = models.URLField(max_length=500, blank=True, default='')   # Vikipedi/Commons dosya sayfası
 
     def __str__(self):
         return self.ad

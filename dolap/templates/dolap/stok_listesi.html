@@ -1,7 +1,9 @@
 {% extends 'dolap/base.html' %}
 
+{% block baslik %}Dolabım · Dolapta Ne Var?{% endblock %}
+
 {% block icerik %}
-<h1>Stok</h1>
+<h1>🧺 Dolabım</h1>
 <p>Kalori değerleri <strong>tahminidir</strong> (ortalama besin değerleri ve ortalama adet gramlarıyla hesaplanır).</p>
 <p><a class="dugme" href="{% url 'stok_ekle' %}">+ Malzeme ekle</a></p>
 
@@ -16,7 +18,7 @@
     </tr>
     {% for satir in satirlar %}
     <tr>
-        <td data-etiket="Malzeme" class="satir-adi">{{ satir.ad }}</td>
+        <td data-etiket="Malzeme" class="satir-adi"><span class="emoji">{{ satir.emoji }}</span> {{ satir.ad }}</td>
         <td data-etiket="Miktar">{{ satir.miktar }}</td>
         <td data-etiket="Birim">{{ satir.kalem.birim }}</td>
         <td data-etiket="Tahmini kcal">{% if satir.kcal is None %}veri yok{% else %}{{ satir.kcal }} kcal{% endif %}</td>

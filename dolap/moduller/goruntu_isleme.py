@@ -1,5 +1,5 @@
 # Görüntü hazırlama (OpenCV): yüklenen fotoğrafı okur, küçültür, JPEG'e çevirir.
-# Önemli fonksiyonlar: fotografi_hazirla, heic_mi.
+# Önemli fonksiyonlar: fotografi_hazirla, heic_mi, genislige_kucult (tarif fotoğrafları için).
 # Amaç: Gemini'ye küçük ve standart bir JPEG göndermek (hızlı yükleme, düşük kota kullanımı).
 # Telefondan gelen 5-10 MB'lık fotoğraflar da burada 1024 piksele küçülür.
 import cv2
@@ -74,4 +74,27 @@ def fotografi_hazirla(dosya_baytlari):
         raise ValueError('Fotoğraf JPEG formatına çevrilemedi.')
 
     # 6. numpy dizisini düz bayt dizisine çevirip döndür.
+    return kodlanmis.tobytes()
+
+
+def genislige_kucult(dosya_baytlari, en_fazla_genislik=800):
+    """Fotoğrafı genişliği en fazla 800 piksel olacak şekilde küçültür, JPEG baytı döndürür.
+
+    Tarif fotoğrafları için kullanılır. Okunamayan dosyada (örn. SVG çizim) ValueError fırlatır.
+    """
+    bayt_dizisi = np.frombuffer(dosya_baytlari, dtype=np.uint8)
+    resim = cv2.imdecode(bayt_dizisi, cv2.IMREAD_COLOR)
+    if resim is None:
+        raise ValueError('Fotoğraf okunamadı (JPG/PNG değil).')
+
+    yukseklik = resim.shape[0]
+    genislik = resim.shape[1]
+    if genislik > en_fazla_genislik:
+        oran = en_fazla_genislik / genislik
+        yeni_yukseklik = round(yukseklik * oran)
+        resim = cv2.resize(resim, (en_fazla_genislik, yeni_yukseklik), interpolation=cv2.INTER_AREA)
+
+    basarili, kodlanmis = cv2.imencode('.jpg', resim, [cv2.IMWRITE_JPEG_QUALITY, JPEG_KALITESI])
+    if not basarili:
+        raise ValueError('Fotoğraf JPEG formatına çevrilemedi.')
     return kodlanmis.tobytes()
