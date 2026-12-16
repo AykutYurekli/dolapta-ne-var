@@ -1,5 +1,6 @@
-# Görüntü tanıma: fotoğrafı Google Gemini'ye gönderir, malzeme listesini JSON olarak alır.
-# Önemli fonksiyonlar: malzemeleri_tani (API çağrısı) ve cevabi_ayristir (JSON'u listeye çevirir).
+# Gemini bağlantısı ve görüntü tanıma: fotoğrafı Google Gemini'ye gönderir, malzeme listesini JSON olarak alır.
+# Önemli fonksiyonlar: gemini_cagir (ortak API çağrısı; tarif_onerisi.py de kullanır),
+# malzemeleri_tani (fotoğraftan malzeme) ve cevabi_ayristir (JSON'u listeye çevirir).
 # Hata olursa uygulama çökmez; TanimaHatasi fırlatılır ve kullanıcıya Türkçe mesaj gösterilir.
 # Gerçek hata ve isteğin süresi terminale yazdırılır: terminal_yaz fonksiyonu.
 # İstek en fazla ZAMAN_ASIMI_SANIYE bekler; model en düşük düşünme seviyesinde çalışır.
@@ -59,9 +60,9 @@ class TanimaHatasi(Exception):
         super().__init__(mesaj)
 
 
-def terminal_yaz(mesaj):
+def terminal_yaz(mesaj, baslik='Görüntü tanıma'):
     """Gerçek hata sebebini ve istek süresini runserver'ın terminaline yazar (kullanıcı ekranda görmez)."""
-    print('[Görüntü tanıma] ' + mesaj)
+    print(f'[{baslik}] ' + mesaj)
 
 
 def zaman_asimi_mi(hata):
@@ -148,8 +149,11 @@ def prompt_olustur(bilinen_adlar):
               'Listede olmayan malzemeler için kendi Türkçe adını yaz.')
 
 
-def _modele_sor(anahtar, model, jpeg_baytlari, prompt):
-    """Tek bir modele tek bir istek gönderir, cevap metnini döndürür. Süreyi ve hatayı terminale yazar."""
+def _modele_sor(anahtar, model, icerik, sema, baslik):
+    """Tek bir modele tek bir istek gönderir, cevap metnini döndürür. Süreyi ve hatayı terminale yazar.
+
+    icerik: modele gidecek parçalar (fotoğraf, metin); sema: beklenen JSON şeması.
+    """
     baglanti_ayarlari = types.HttpOptions(
         timeout=ZAMAN_ASIMI_SANIYE * 1000,                       # milisaniye cinsinden
         retry_options=types.HttpRetryOptions(attempts=1),        # 1 deneme = paketin kendi tekrarı yok
@@ -159,64 +163,74 @@ def _modele_sor(anahtar, model, jpeg_baytlari, prompt):
         istemci = genai.Client(api_key=anahtar, http_options=baglanti_ayarlari)
         cevap = istemci.models.generate_content(
             model=model,
-            contents=[
-                types.Part.from_bytes(data=jpeg_baytlari, mime_type='image/jpeg'),
-                prompt,
-            ],
+            contents=icerik,
             config=types.GenerateContentConfig(
                 response_mime_type='application/json',
-                response_schema=CEVAP_SEMASI,
+                response_schema=sema,
                 thinking_config=types.ThinkingConfig(thinking_level=dusunme_seviyesi(model)),
             ),
         )
         metin = cevap.text
     except Exception as hata:
         sure = time.perf_counter() - baslangic
-        terminal_yaz(f'HATA - Model: {model} | {sure:.1f} saniye sonra | {type(hata).__name__}: {hata}')
+        terminal_yaz(f'HATA - Model: {model} | {sure:.1f} saniye sonra | {type(hata).__name__}: {hata}', baslik)
         raise
 
     sure = time.perf_counter() - baslangic
-    terminal_yaz(f'Cevap veren model: {model} | istek {sure:.1f} saniye sürdü.')
+    terminal_yaz(f'Cevap veren model: {model} | istek {sure:.1f} saniye sürdü.', baslik)
     return metin
 
 
-def _tanima_hatasina_cevir(hata):
+def _tanima_hatasina_cevir(hata, hata_mesaji, zaman_asimi_mesaji):
     """Gerçek hatayı kullanıcıya gösterilecek Türkçe TanimaHatasi'na çevirir."""
     if zaman_asimi_mi(hata):
-        return TanimaHatasi(ZAMAN_ASIMI_MESAJI)
-    return TanimaHatasi()
+        return TanimaHatasi(zaman_asimi_mesaji)
+    return TanimaHatasi(hata_mesaji)
+
+
+def gemini_cagir(icerik, sema, baslik='Görüntü tanıma', hata_mesaji=HATA_MESAJI,
+                 zaman_asimi_mesaji=ZAMAN_ASIMI_MESAJI):
+    """Gemini'ye istek gönderir ve cevabın JSON METNİNİ döndürür (ayrıştırma çağıranın işidir).
+
+    Ana model 503/504 verirse yedek modelle bir kez daha dener.
+    Anahtar yoksa veya ağ/servis hatası olursa, kullanıcıya gösterilecek mesajla TanimaHatasi fırlatır.
+    baslik: terminalde satırın başına yazılır ([Görüntü tanıma], [Tarif önerisi]).
+    """
+    anahtar = os.environ.get('GEMINI_API_KEY', '').strip()
+    if anahtar == '':
+        terminal_yaz('HATA - GEMINI_API_KEY tanımlı değil. .env dosyasını kontrol et.', baslik)
+        raise TanimaHatasi(hata_mesaji)
+
+    ana_model = model_adi()
+    yedek_model = yedek_model_adi()
+
+    try:
+        return _modele_sor(anahtar, ana_model, icerik, sema, baslik)
+    except Exception as hata:
+        # Ağ kopukluğu, geçersiz anahtar, kota dolması, zaman aşımı... hepsi buraya düşer.
+        if not yedege_gecilmeli_mi(hata) or yedek_model == ana_model:
+            raise _tanima_hatasina_cevir(hata, hata_mesaji, zaman_asimi_mesaji)
+
+        # 503/504: ana model şu an meşgul, yedek modelle bir kez daha dene.
+        terminal_yaz(f'{ana_model} {hata.code} verdi, yedek model {yedek_model} ile bir kez daha deneniyor.',
+                     baslik)
+        try:
+            return _modele_sor(anahtar, yedek_model, icerik, sema, baslik)
+        except Exception as yedek_hatasi:
+            raise _tanima_hatasina_cevir(yedek_hatasi, hata_mesaji, zaman_asimi_mesaji)
 
 
 def malzemeleri_tani(jpeg_baytlari, bilinen_adlar=None):
     """JPEG fotoğrafı Gemini'ye gönderir, tanınan malzemelerin listesini döndürür.
 
     bilinen_adlar: veritabanındaki malzeme adları; model uyan malzemelerde bu adları kullanır.
-
-    Ana model 503/504 verirse yedek modelle bir kez daha dener.
     Anahtar yoksa, ağ/servis hatası olursa veya cevap JSON değilse TanimaHatasi fırlatır.
     """
-    anahtar = os.environ.get('GEMINI_API_KEY', '').strip()
-    if anahtar == '':
-        terminal_yaz('HATA - GEMINI_API_KEY tanımlı değil. .env dosyasını kontrol et.')
-        raise TanimaHatasi()
-
-    ana_model = model_adi()
-    yedek_model = yedek_model_adi()
-    prompt = prompt_olustur(bilinen_adlar)
-
-    try:
-        metin = _modele_sor(anahtar, ana_model, jpeg_baytlari, prompt)
-    except Exception as hata:
-        # Ağ kopukluğu, geçersiz anahtar, kota dolması, zaman aşımı... hepsi buraya düşer.
-        if not yedege_gecilmeli_mi(hata) or yedek_model == ana_model:
-            raise _tanima_hatasina_cevir(hata)
-
-        # 503/504: ana model şu an meşgul, yedek modelle bir kez daha dene.
-        terminal_yaz(f'{ana_model} {hata.code} verdi, yedek model {yedek_model} ile bir kez daha deneniyor.')
-        try:
-            metin = _modele_sor(anahtar, yedek_model, jpeg_baytlari, prompt)
-        except Exception as yedek_hatasi:
-            raise _tanima_hatasina_cevir(yedek_hatasi)
+    icerik = [
+        types.Part.from_bytes(data=jpeg_baytlari, mime_type='image/jpeg'),
+        prompt_olustur(bilinen_adlar),
+    ]
+    metin = gemini_cagir(icerik, CEVAP_SEMASI)
 
     try:
         return cevabi_ayristir(metin)

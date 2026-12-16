@@ -1,0 +1,10 @@
+{% comment %}
+    "Yapay zekâya sor" düğmesi. Tarifler sayfasında ve öneriler sayfasında ("Yeniden sor") kullanılır.
+    Gönderilince bekleme yazısı görünür ve düğme kilitlenir (cevap 5-20 saniye sürebilir, iki kez basılmasın).
+{% endcomment %}
+<form method="post" action="{% url 'tarif_onerileri' %}" class="yz-formu"
+      onsubmit="this.querySelector('.bekleme').hidden = false; this.querySelector('button').disabled = true;">
+    {% csrf_token %}
+    <button type="submit" class="dugme">{{ dugme_yazisi }}</button>
+    <span class="bekleme" hidden>Tarifler düşünülüyor...</span>
+</form>

@@ -1,5 +1,6 @@
 # Malzeme ve tarif adlarına göre ekranda gösterilecek emojiyi seçer.
-# Önemli fonksiyonlar: malzeme_emojisi (bilinmeyen malzemede 🥫), tarif_emojisi (bilinmeyende 🍽️).
+# Önemli fonksiyonlar: malzeme_emojisi (bilinmeyen malzemede 🥫), tarif_emojisi (adda kelime bulunamazsa
+# kategorinin emojisi, o da yoksa 🍽️), kategori_emojisi.
 # Önce adın tamamına bakılır; bulunamazsa ad içinde geçen bir kelime aranır ("beyaz peynir" -> 🧀).
 from ..models import ad_duzenle
 
@@ -100,6 +101,23 @@ TARIF_EMOJILERI = {
 }
 
 
+# Tarif adında tanıdık kelime yoksa kategorinin emojisi kullanılır (fotoğrafsız yapay zekâ tarifleri için).
+KATEGORI_EMOJILERI = {
+    'kahvalti': '🍳',
+    'corba': '🥣',
+    'ana_yemek': '🍲',
+    'zeytinyagli': '🫒',
+    'pilav_makarna': '🍚',
+    'salata': '🥗',
+    'tatli': '🍰',
+}
+
+
+def kategori_emojisi(kategori):
+    """Kategorinin emojisini döndürür (corba -> 🥣). Bilinmeyen kategoride 🍽️."""
+    return KATEGORI_EMOJILERI.get(kategori, BILINMEYEN_TARIF)
+
+
 def malzeme_emojisi(malzeme_adi):
     """Malzeme adına uyan emojiyi döndürür. Bulamazsa 🥫 döndürür."""
     ad = ad_duzenle(malzeme_adi)   # küçük harf, Türkçe I/İ doğru
@@ -116,10 +134,13 @@ def malzeme_emojisi(malzeme_adi):
     return BILINMEYEN_MALZEME
 
 
-def tarif_emojisi(tarif_adi):
-    """Tarif adında geçen kelimeye göre emoji döndürür (Peynirli Makarna -> 🍝). Bulamazsa 🍽️."""
+def tarif_emojisi(tarif_adi, kategori=''):
+    """Tarif adında geçen kelimeye göre emoji döndürür (Peynirli Makarna -> 🍝).
+
+    Bulamazsa kategorinin emojisini (Ana yemek -> 🍲), kategori de yoksa 🍽️ döndürür.
+    """
     ad = ad_duzenle(tarif_adi)
     for kelime, emoji in TARIF_EMOJILERI.items():
         if kelime in ad:
             return emoji
-    return BILINMEYEN_TARIF
+    return kategori_emojisi(kategori)

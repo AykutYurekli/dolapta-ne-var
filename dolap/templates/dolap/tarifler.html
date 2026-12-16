@@ -6,6 +6,8 @@
 {% block icerik %}
 <h1>🍳 Tarifler</h1>
 
+{% include 'dolap/yapay_zeka_formu.html' with dugme_yazisi='✨ Yapay zekâya sor' %}
+
 <!-- Arama ve kategori filtresi: GET ile gönderilir, adres ?ara=...&kategori=... olur -->
 <form method="get" class="arama-formu">
     {{ form.ara }}

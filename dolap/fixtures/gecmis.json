@@ -1,0 +1,277 @@
+[
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1001,
+    "fields": {
+      "tarih": "2026-12-04T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1002,
+    "fields": {
+      "tarih": "2026-12-04T19:00:00+03:00",
+      "tarif": [
+        "Mercimek Çorbası"
+      ],
+      "toplam_kalori": 1131
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1003,
+    "fields": {
+      "tarih": "2026-12-05T19:00:00+03:00",
+      "tarif": [
+        "Peynirli Makarna"
+      ],
+      "toplam_kalori": 1061
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1004,
+    "fields": {
+      "tarih": "2026-12-05T20:00:00+03:00",
+      "tarif": [
+        "Çoban Salata"
+      ],
+      "toplam_kalori": 256
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1005,
+    "fields": {
+      "tarih": "2026-12-06T10:00:00+03:00",
+      "tarif": [
+        "Omlet"
+      ],
+      "toplam_kalori": 418
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1006,
+    "fields": {
+      "tarih": "2026-12-07T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1007,
+    "fields": {
+      "tarih": "2026-12-07T19:00:00+03:00",
+      "tarif": [
+        "Sade Pilav"
+      ],
+      "toplam_kalori": 873
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1008,
+    "fields": {
+      "tarih": "2026-12-08T19:00:00+03:00",
+      "tarif": [
+        "Mercimek Çorbası"
+      ],
+      "toplam_kalori": 1131
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1009,
+    "fields": {
+      "tarih": "2026-12-08T20:00:00+03:00",
+      "tarif": [
+        "Fırın Patates"
+      ],
+      "toplam_kalori": 570
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1010,
+    "fields": {
+      "tarih": "2026-12-09T10:00:00+03:00",
+      "tarif": [
+        "Sucuklu Yumurta"
+      ],
+      "toplam_kalori": 736
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1011,
+    "fields": {
+      "tarih": "2026-12-09T19:00:00+03:00",
+      "tarif": [
+        "Peynirli Makarna"
+      ],
+      "toplam_kalori": 1061
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1012,
+    "fields": {
+      "tarih": "2026-12-10T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1013,
+    "fields": {
+      "tarih": "2026-12-10T19:00:00+03:00",
+      "tarif": [
+        "Çoban Salata"
+      ],
+      "toplam_kalori": 256
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1014,
+    "fields": {
+      "tarih": "2026-12-11T18:00:00+03:00",
+      "tarif": [
+        "Mercimek Çorbası"
+      ],
+      "toplam_kalori": 1131
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1015,
+    "fields": {
+      "tarih": "2026-12-12T10:00:00+03:00",
+      "tarif": [
+        "Omlet"
+      ],
+      "toplam_kalori": 418
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1016,
+    "fields": {
+      "tarih": "2026-12-12T19:00:00+03:00",
+      "tarif": [
+        "Sade Pilav"
+      ],
+      "toplam_kalori": 873
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1017,
+    "fields": {
+      "tarih": "2026-12-13T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1018,
+    "fields": {
+      "tarih": "2026-12-13T19:00:00+03:00",
+      "tarif": [
+        "Fırın Patates"
+      ],
+      "toplam_kalori": 570
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1019,
+    "fields": {
+      "tarih": "2026-12-14T19:00:00+03:00",
+      "tarif": [
+        "Peynirli Makarna"
+      ],
+      "toplam_kalori": 1061
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1020,
+    "fields": {
+      "tarih": "2026-12-15T10:00:00+03:00",
+      "tarif": [
+        "Sucuklu Yumurta"
+      ],
+      "toplam_kalori": 736
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1021,
+    "fields": {
+      "tarih": "2026-12-15T19:00:00+03:00",
+      "tarif": [
+        "Mercimek Çorbası"
+      ],
+      "toplam_kalori": 1131
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1022,
+    "fields": {
+      "tarih": "2026-12-16T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1023,
+    "fields": {
+      "tarih": "2026-12-16T19:00:00+03:00",
+      "tarif": [
+        "Çoban Salata"
+      ],
+      "toplam_kalori": 256
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1024,
+    "fields": {
+      "tarih": "2026-12-17T09:00:00+03:00",
+      "tarif": [
+        "Menemen"
+      ],
+      "toplam_kalori": 324
+    }
+  },
+  {
+    "model": "dolap.yemekgecmisi",
+    "pk": 1025,
+    "fields": {
+      "tarih": "2026-12-17T13:00:00+03:00",
+      "tarif": [
+        "Peynirli Makarna"
+      ],
+      "toplam_kalori": 1061
+    }
+  }
+]

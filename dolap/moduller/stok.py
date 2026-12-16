@@ -5,7 +5,7 @@
 from django.db import transaction
 
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
-from . import birimler, malzeme_listesi, tarif_eslestirme
+from . import birimler, gecmis, malzeme_listesi, tarif_eslestirme
 
 # Geçerli birim adları: BIRIM_SECENEKLERI içindeki her çiftin ilk elemanı ('adet', 'gram')
 GECERLI_BIRIMLER = []
@@ -122,6 +122,9 @@ def tariften_dus(tarif):
             else:
                 kalem.miktar = kalan
                 kalem.save()
+
+        # Aynı transaction içinde: stok düştüyse geçmiş kaydı da mutlaka oluşur (ya ikisi ya hiçbiri)
+        gecmis.gecmise_kaydet(tarif)
     return (True, [])
 
 

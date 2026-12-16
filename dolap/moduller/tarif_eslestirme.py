@@ -1,5 +1,5 @@
 # Tarif - stok karşılaştırması: hangi tarif yapılabilir, hangisi için ne eksik?
-# Önemli fonksiyonlar: eksikleri_bul, tarifleri_sirala, oneri_cumlesi.
+# Önemli fonksiyonlar: eksikleri_bul, tarifleri_sirala, oneri_cumlesi, yeterli_mi.
 # Karşılaştırma gram üzerinden yapılır (birimler.gram_cinsinden), eksik tarifteki birimle gösterilir.
 # Bir malzemenin 1 adet gramı bilinmiyorsa eksikleri_bul ValueError fırlatır; tarifleri_sirala bunu yakalar.
 import math
@@ -21,6 +21,12 @@ def _stoktaki_gram(malzeme, stok_sozlugu):
 def _gramdan_tarif_birimine(malzeme, gram, birim):
     """Gram miktarını tarifteki birime çevirir (adet ise adede)."""
     return birimler.birime_cevir(malzeme, gram, 'gram', birim)
+
+
+def yeterli_mi(malzeme, miktar, birim, stok_sozlugu):
+    """Stoktaki miktar bu ihtiyaca yetiyor mu? (Gram üzerinden karşılaştırılır.)"""
+    gereken_gram = birimler.gram_cinsinden(malzeme, miktar, birim)
+    return _stoktaki_gram(malzeme, stok_sozlugu) + PAY >= gereken_gram
 
 
 def eksikleri_bul(tarif, stok_sozlugu):

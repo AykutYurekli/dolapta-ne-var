@@ -28,7 +28,7 @@ def ana_sayfa_ozeti():
     # Ekranda gösterilecek ilk 3 tarif, emojisiyle birlikte
     ilk_tarifler = []
     for tarif in yapilabilenler[:GOSTERILECEK_TARIF]:
-        ilk_tarifler.append({'tarif': tarif, 'emoji': emoji.tarif_emojisi(tarif.ad)})
+        ilk_tarifler.append({'tarif': tarif, 'emoji': emoji.tarif_emojisi(tarif.ad, tarif.kategori)})
 
     return {
         'malzeme_sayisi': len(kalemler),

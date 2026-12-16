@@ -1,7 +1,8 @@
 # Veri modelleri: Malzeme (ne olduğu), StokKalemi (elimizde ne kadar var),
-# Tarif ve TarifMalzemesi (bir yemek için hangi malzemeden ne kadar gerekir).
+# Tarif ve TarifMalzemesi (bir yemek için hangi malzemeden ne kadar gerekir), YemekGecmisi (yapılan yemekler).
 # ad_duzenle / ad_gorunumu: malzeme adını kaydederken küçük harfe, gösterirken baş harfi büyüğe çevirir.
 from django.db import models
+from django.utils import timezone
 
 BIRIM_SECENEKLERI = [
     ('adet', 'adet'),
@@ -80,6 +81,13 @@ KATEGORI_SECENEKLERI = [
 ]
 
 
+class TarifYoneticisi(models.Manager):
+    """Fixture dosyalarında tarif numarayla değil adıyla gösterilebilsin diye."""
+
+    def get_by_natural_key(self, ad):
+        return self.get(ad=ad)
+
+
 class Tarif(models.Model):
     """Bir yemek tarifi: adı, kategorisi, kısa açıklaması, yapılışı ve (varsa) fotoğrafı."""
     ad = models.CharField(max_length=100, unique=True)
@@ -92,6 +100,8 @@ class Tarif(models.Model):
     fotograf_yazar = models.CharField(max_length=200, blank=True, default='')
     fotograf_lisans = models.CharField(max_length=100, blank=True, default='')
     fotograf_kaynak = models.URLField(max_length=500, blank=True, default='')   # Vikipedi/Commons dosya sayfası
+
+    objects = TarifYoneticisi()
 
     def __str__(self):
         return self.ad
@@ -106,3 +116,17 @@ class TarifMalzemesi(models.Model):
 
     def __str__(self):
         return f'{self.tarif.ad}: {self.miktar} {self.birim} {self.malzeme.ad}'
+
+
+class YemekGecmisi(models.Model):
+    """"Yemeği yaptım" denilen her yemeğin kaydı: ne zaman, hangi tarif, toplam kaç kcal."""
+    tarih = models.DateTimeField(default=timezone.now)
+    tarif = models.ForeignKey(Tarif, on_delete=models.CASCADE)
+    toplam_kalori = models.IntegerField(default=0)   # pişirilen yemeğin tamamının tahmini kcal değeri
+
+    class Meta:
+        verbose_name = 'yemek kaydı'            # admin panelinde görünen ad
+        verbose_name_plural = 'yemek geçmişi'
+
+    def __str__(self):
+        return f'{timezone.localtime(self.tarih):%d.%m.%Y} {self.tarif.ad}'

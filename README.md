@@ -17,6 +17,7 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi dönem projesidir.
 | Görüntü tanıma | Google Gemini API (`google-genai`), varsayılan model `gemini-3.8-flash`, yedek `gemini-3.5-flash-lite` |
 | Gizli ayarlar | `.env` dosyası, `python-dotenv` |
 | Arayüz | Tek `style.css`, JavaScript framework yok; yazı tipi Nunito (Google Fonts, projeye gömülü, internetsiz çalışır) |
+| İstatistik | pandas (analiz), matplotlib (Agg; grafikler bellekte üretilip sayfaya gömülür) |
 | Testler | Django test aracı (`python manage.py test`) |
 
 ### `dolap/moduller/` altındaki modüller
@@ -33,9 +34,14 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi dönem projesidir.
 | `goruntu_isleme.py` | OpenCV ile fotoğrafı okur, uzun kenarı en fazla 1024 piksele küçültür ve JPEG'e çevirir. |
 | `qr.py` | Ana sayfadaki "Telefonunla aç" kartı için yerel adresi ve SVG QR kodunu hazırlar. |
 | `ozet.py` | Ana sayfadaki 4 özet kartının sayılarını ve yapılabilen ilk 3 tarifi hazırlar. |
+| `alisveris.py` | "Akıllı alışveriş": açgözlü (greedy) yöntemle en çok yeni tarif açan en fazla 3 malzemeyi ve alınacak miktarlarını seçer. |
+| `gecmis.py` | "Yemeği yaptım" denilen yemekleri tarih ve toplam kalorisiyle kaydeder; örnek geçmişin tarihlerini bugüne kaydırır. |
+| `istatistik.py` | Yemek geçmişini pandas ile özetler: son 14 günün günlük kalorisi, en çok yapılan 5 tarif, en çok tüketilen 5 malzeme (gram). |
+| `grafikler.py` | matplotlib ile 3 grafiği site renkleriyle çizer. |
 | `vikipedi.py` | Tarif fotoğrafını Vikipedi API'sinden bulur (önce Türkçe, sonra İngilizce), lisansını alır, kaynak tablosunu yazar. |
-| `emoji.py` | Malzeme ve tarif adına göre emoji seçer (🍅 🥚 🧅 🧀; bilinmeyen malzemede 🥫). |
-| `tanima_api.py` | Fotoğrafı Gemini'ye gönderir, JSON cevabı malzeme listesine çevirir; hata olursa uygulamayı çökertmez. |
+| `emoji.py` | Malzeme ve tarif adına göre emoji seçer (🍅 🥚 🧅 🧀; bilinmeyen malzemede 🥫). Tarif adında tanıdık kelime yoksa kategorinin emojisi kullanılır (Çorba 🥣). |
+| `tanima_api.py` | Gemini bağlantısı (yedek model, 20 sn zaman aşımı, terminale kayıt). Fotoğrafı Gemini'ye gönderir, JSON cevabı malzeme listesine çevirir; hata olursa uygulamayı çökertmez. |
+| `tarif_onerisi.py` | "✨ Yapay zekâya sor": stoğu miktarlarıyla Gemini'ye gönderip 3 tarif ister, listede olmayan malzemeleri atar, gerçek stokla "var / eksik" ayırır, öneriyi normal tarif olarak kaydeder. |
 
 ## Kurulum
 
@@ -92,10 +98,13 @@ Windows: `copy .env.example .env`  Mac / Linux: `cp .env.example .env`
 python manage.py migrate
 python manage.py loaddata malzemeler
 python manage.py loaddata demo
+python manage.py gecmis_yukle
 ```
 `malzemeler` yaygın Türk mutfağı malzemelerinin listesidir (kalori ve adet gramlarıyla) ve `demo`dan **önce** yüklenir. Stoğa sadece bu listedeki malzemeler eklenebilir; yeni malzeme yalnızca admin panelinden eklenir. Tekrar yüklemek, admin'de ya da düzenleme ekranında değiştirdiğin gram/kalori değerlerini eski hâline döndürür.
 
 Demo verisi: 8 stok kaydı ve 7 kategoride 31 tarif.
+
+`gecmis_yukle`, İstatistik sayfası için `dolap/fixtures/gecmis.json` içindeki 25 örnek yemek kaydını yükler ve tarihleri son 14 güne (en yenisi bugün) kaydırır. Sunum günü tekrar çalıştır; kayıtlar çoğalmaz, gerçek kayıtlarına dokunulmaz. (`loaddata gecmis` da çalışır ama tarihler sabit kalır ve zamanla "son 14 gün"ün dışına çıkar.) Örnek kayıtları silmek için admin panelindeki "Yemek geçmişi" listesini kullan.
 
 **7. Sunucuyu başlat**
 ```
@@ -153,7 +162,9 @@ Başlamadan önce `python manage.py loaddata demo` ile stoğu demo hâline dönd
 4. **Fotoğraf yükle:** "Fotoğrafla Ekle" sayfasında tezgâh fotoğrafı yükle. "Malzemeler tanınıyor..." yazısından sonra tahminler düzenlenebilir tabloda gelir. Yanlış satırın "Ekle" işaretini kaldır, miktarları düzelt, "Onayla ve stoğa ekle" de. Onaydan önce stok değişmez.
 5. **Tarifler:** Üstte "Şimdi yapabileceklerin" (Menemen, Peynirli Makarna), altta "Biraz alışverişle yapabileceklerin" ve öneri cümleleri (ör. "1 adet yumurta alırsan Omlet yapabilirsin.").
 6. **Yemeği yaptım:** Menemen → "Yemeği yaptım". "Afiyet olsun! Stok güncellendi." mesajı gelir; domates 3 → 1, yumurta 2 → 0 olduğu için listeden kalkar.
-7. **Eksik malzemeyle dene:** Menemen'e tekrar git, "Yemeği yaptım" de. İşlem reddedilir, "Yumurta: 2 adet eksik" kırmızı listede görünür ve stok hiç değişmez. Tarifler sayfasında artık "2 adet yumurta alırsan Menemen yapabilirsin." yazar.
+7. **Yapay zekâya sor:** Tarifler sayfasında "✨ Yapay zekâya sor" de. "Tarifler düşünülüyor..." yazısından 5-15 saniye sonra 3 öneri gelir: dolapta olan malzemeler yeşil, alınması gerekenler hardal renkte. Birini "Tariflerime kaydet" ile kaydet; Tarifler listesinde fotoğrafsız, kategori emojisiyle görünür. (API anahtarı gerekir.)
+8. **İstatistik:** "📊 İstatistik" sayfasında 3 özet sayı ve 3 grafik. Az önce yapılan Menemen bugünün kalorisine eklenmiştir.
+9. **Eksik malzemeyle dene:** Menemen'e tekrar git, "Yemeği yaptım" de. İşlem reddedilir, "Yumurta: 2 adet eksik" kırmızı listede görünür ve stok hiç değişmez. Tarifler sayfasında artık "2 adet yumurta alırsan Menemen yapabilirsin." yazar.
 
 ## Testler
 
@@ -161,7 +172,7 @@ Başlamadan önce `python manage.py loaddata demo` ile stoğu demo hâline dönd
 python manage.py test
 ```
 
-180 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
+240 test vardır ve hepsi geçer. Gemini testleri **gerçek API'yi çağırmaz**; Gemini istemcisi `unittest.mock` ile taklit edilir. Bu yüzden testler anahtarsız ve internetsiz çalışır.
 
 | Alan | Test sayısı | Neyi doğrular |
 |---|---|---|
@@ -175,6 +186,9 @@ python manage.py test
 | Malzeme listesi | 11 | Listede olmayan adın reddedilmesi, "sogan" → "soğan" eşleşmesi, formlarda öneri listesi, onay tablosunda kırmızı satır, tek "Miktar" sütunu |
 | Tasarım | 13 | Malzeme/tarif emojileri (bilinmeyende 🥫), ana sayfa özet sayıları (yapılabilen, 1-2 eksikli), en fazla 3 tarif kartı, boş stokta çökmeme, aktif menü vurgusu, yazı tipinin internetsiz yüklenmesi |
 | Telefondan kullanım | 11 | HEIC dosyasında Türkçe uyarı, 20 MB sınırı, 4032×3024 telefon fotoğrafının 1024×768'e inmesi ve sayfadan işlenmesi, kamera açan `capture` alanı, yerel ağ IP adresiyle erişim, `telefon_adresi` komutu |
+| Yapay zekâ tarif önerisi (mock) | 26 | Listede olmayan malzemenin atılması, "sogan" → "soğan", tuz/su/karabiberin yazılmaması, bozuk JSON, prompt'a stok miktarlarının gitmesi, yedek model ve zaman aşımı, var/eksik ayrımının gerçek stokla yapılması, kaydetme ve aynı adın tekrar kaydedilmemesi, boş stokta API'nin çağrılmaması, kategori emojisi |
+| Akıllı alışveriş | 14 | Boş stok, her şeyi olan stok, 1 eksikli tarifler, eşitlik, hiçbir tarifin açılmaması, alınacak miktar, sayfadaki mesajlar |
+| İstatistik | 20 | Kaydın yalnızca başarılı düşüşte oluşması, 14 günlük toplam, Türkiye saati, ilk 5 listeleri, gram dönüşümü, PNG üretimi, boş geçmiş mesajı, `gecmis_yukle` |
 | Fotoğraf sayfa akışı | 9 | Yüklemede stoğun değişmemesi, onayda artması, "Ekle" işaretsiz satırın eklenmemesi, anahtarsız sayfanın çökmemesi ve elle eklemenin çalışması |
 
 **Gerçek servisle ayrıca doğrulanması gerekenler** (testler bunları kapsamaz):
@@ -193,6 +207,7 @@ Kalori değerleri USDA FoodData Central'ın çiğ/ham ürün kayıtlarından al�
 ## Bilinen sınırlamalar
 
 - **Kalori tahminidir.** Ortalama besin değerleri ve ortalama adet gramlarıyla (ör. 1 yumurta = 50 g) hesaplanır; gerçek ürün farklı olabilir.
+- **Yapay zekâ tarif önerileri kontrol edilmeden gösterilir.** Malzeme adları listeye göre süzülür ama miktar ve yapılış modelin tahminidir. Tuz, su ve karabiber malzeme olarak yazılmaz (demo tariflerinde olduğu gibi).
 - **Görüntü tanıma hatalı olabilir.** Model malzemeyi yanlış tanıyabilir, kaçırabilir veya miktarı yanlış tahmin edebilir. Bu yüzden tahminler stoğa doğrudan yazılmaz; kullanıcı tabloyu düzeltip onaylar.
 - **Gemini ücretsiz katmanı** kota ve hız sınırına tabidir; yoğun saatlerde 503 dönebilir. Bu durumda yedek model bir kez denenir. İstek 20 saniyede cevap vermezse kullanıcıya Türkçe mesaj gösterilir.
 - **Stoğa sadece listedeki malzemeler eklenir;** yeni malzeme admin panelinden (`/admin`) tanımlanır.

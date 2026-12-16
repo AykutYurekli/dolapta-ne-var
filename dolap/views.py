@@ -6,16 +6,31 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
 from .models import StokKalemi, Tarif, ad_gorunumu
-from .moduller import (birimler, emoji, goruntu_isleme, kalori, malzeme_listesi, ozet, qr, stok, tanima_api,
-                       tarif_arama, tarif_eslestirme)
+from .moduller import (alisveris, birimler, emoji, goruntu_isleme, grafikler, istatistik, kalori,
+                       malzeme_listesi, ozet, qr, stok, tanima_api, tarif_arama, tarif_eslestirme,
+                       tarif_onerisi)
 
 
 def ana_sayfa(request):
-    """Karşılama sayfası: özet kartları ve şu an yapılabilen ilk 3 tarif."""
+    """Karşılama sayfası: özet kartları, akıllı alışveriş önerisi ve şu an yapılabilen ilk 3 tarif."""
     return render(request, 'dolap/ana_sayfa.html', {
         'ozet': ozet.ana_sayfa_ozeti(),
+        'alisveris': alisveris.ana_sayfa_alisverisi(),
         'telefon': qr.telefon_karti(),
     })
+
+
+def istatistik_sayfasi(request):
+    """Yemek geçmişinin özet sayıları ve 3 grafiği. Geçmiş boşsa sadece mesaj gösterilir."""
+    sonuc = istatistik.istatistikleri_hesapla()
+    resimler = None
+    if sonuc is not None:
+        resimler = {
+            'kalori': grafikler.kalori_grafigi(sonuc['gunluk_kalori']),
+            'tarif': grafikler.tarif_grafigi(sonuc['en_cok_yapilan']),
+            'malzeme': grafikler.malzeme_grafigi(sonuc['en_cok_tuketilen']),
+        }
+    return render(request, 'dolap/istatistik.html', {'istatistik': sonuc, 'grafikler': resimler})
 
 
 def stok_sayfasi(request):
@@ -130,7 +145,7 @@ def tarifler_sayfasi(request):
     for sonuc in sonuclar:
         kart = {
             'tarif': sonuc['tarif'],
-            'emoji': emoji.tarif_emojisi(sonuc['tarif'].ad),
+            'emoji': emoji.tarif_emojisi(sonuc['tarif'].ad, sonuc['tarif'].kategori),
             'hata': sonuc['hata'],
             'oneri': '',
             'eksikler': _eksik_yazilari(sonuc['eksikler']),
@@ -151,6 +166,50 @@ def tarifler_sayfasi(request):
         'yapilabilenler': yapilabilenler,
         'alisverisle': alisverisle,
     })
+
+
+def tarif_onerileri(request):
+    """POST: stoğu Gemini'ye gönderip 3 tarif önerisi ister. GET: son önerileri kart olarak gösterir.
+
+    Öneriler oturumda (session) saklanır; sayfa yenilenince API tekrar çağrılmaz.
+    """
+    if request.method == 'POST':
+        kalemler = list(stok.stok_listesi())
+        if len(kalemler) == 0:
+            messages.warning(request, 'Dolabın boş. Önce birkaç malzeme ekle, sonra yapay zekâya sor.')
+            return redirect('tarifler_sayfasi')
+        try:
+            oneriler = tarif_onerisi.tarif_oner(kalemler)
+        except tanima_api.TanimaHatasi as hata:
+            messages.error(request, str(hata))
+            return redirect('tarifler_sayfasi')
+        request.session[tarif_onerisi.OTURUM_ANAHTARI] = oneriler
+        return redirect('tarif_onerileri')
+
+    oneriler = request.session.get(tarif_onerisi.OTURUM_ANAHTARI)
+    if not oneriler:
+        return redirect('tarifler_sayfasi')
+    return render(request, 'dolap/tarif_onerileri.html', {
+        'kartlar': tarif_onerisi.onerileri_hazirla(oneriler, stok.stok_sozlugu()),
+    })
+
+
+def tarif_onerisini_kaydet(request, sira):
+    """POST: oturumdaki 'sira' numaralı öneriyi normal tarif olarak kaydeder (aynı ad varsa kaydetmez)."""
+    if request.method != 'POST':
+        return redirect('tarif_onerileri')
+
+    oneriler = request.session.get(tarif_onerisi.OTURUM_ANAHTARI) or []
+    if sira >= len(oneriler):
+        messages.error(request, 'Bu öneri artık yok. Yapay zekâya yeniden sorabilirsin.')
+        return redirect('tarifler_sayfasi')
+
+    tarif, yeni_mi = tarif_onerisi.tarife_kaydet(oneriler[sira])
+    if yeni_mi:
+        messages.success(request, f'{tarif.ad} tariflerine kaydedildi.')
+    else:
+        messages.warning(request, f'{tarif.ad} adında bir tarif zaten var, tekrar kaydedilmedi.')
+    return redirect('tarif_onerileri')
 
 
 def tarif_detay(request, pk):
@@ -209,7 +268,7 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
 
     return render(request, 'dolap/tarif_detay.html', {
         'tarif': tarif,
-        'tarif_emoji': emoji.tarif_emojisi(tarif.ad),
+        'tarif_emoji': emoji.tarif_emojisi(tarif.ad, tarif.kategori),
         'satirlar': satirlar,
         'hata': hata,
         'oneri': tarif_eslestirme.oneri_cumlesi(tarif, eksikler),

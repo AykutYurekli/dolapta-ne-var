@@ -1,0 +1,42 @@
+{% extends 'dolap/base.html' %}
+
+{% block baslik %}İstatistik - Dolapta Ne Var?{% endblock %}
+
+{% block icerik %}
+<h1>📊 İstatistik</h1>
+
+{% if istatistik %}
+<!-- 3 özet sayı -->
+<section class="ozet-kartlari uclu">
+    <div class="ozet-karti">
+        <span class="ozet-emoji">🍳</span>
+        <span class="ozet-sayi">{{ istatistik.toplam_yemek }}</span>
+        <span class="ozet-yazi">toplam yapılan yemek</span>
+    </div>
+    <div class="ozet-karti hardal">
+        <span class="ozet-emoji">🔥</span>
+        <span class="ozet-sayi">{{ istatistik.gunluk_ortalama }}</span>
+        <span class="ozet-yazi">günlük ortalama kcal (son 14 günde yemek yapılan günler)</span>
+    </div>
+    <div class="ozet-karti yesil">
+        <span class="ozet-emoji">❤️</span>
+        <span class="ozet-sayi ozet-ad">{{ istatistik.en_sevilen }}</span>
+        <span class="ozet-yazi">en sevilen tarif</span>
+    </div>
+</section>
+
+<!-- Grafikler sunucuda çizilip sayfaya gömülür (moduller/grafikler.py) -->
+<section class="grafikler">
+    <img class="grafik genis" src="{{ grafikler.kalori }}" alt="Son 14 günün günlük kalorisi (çizgi grafik)">
+    <img class="grafik" src="{{ grafikler.tarif }}" alt="En çok yapılan 5 tarif (yatay çubuk grafik)">
+    <img class="grafik" src="{{ grafikler.malzeme }}" alt="En çok tüketilen 5 malzeme (çubuk grafik)">
+</section>
+<p class="grafik-notu">Kalori, pişirilen yemeklerin tamamının tahminidir. "En çok" grafikleri bütün kayıtları kapsar.</p>
+{% else %}
+<div class="bos-durum">
+    <p>Henüz yemek yapılmadı.</p>
+    <p>Bir tarifte "Yemeği yaptım" dediğinde istatistikler burada görünür.</p>
+    <a class="dugme" href="{% url 'tarifler_sayfasi' %}">Tariflere bak</a>
+</div>
+{% endif %}
+{% endblock %}

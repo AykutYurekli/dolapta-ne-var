@@ -1,0 +1,52 @@
+{% extends 'dolap/base.html' %}
+
+{% block baslik %}Yapay zekâ önerileri · Dolapta Ne Var?{% endblock %}
+
+{% block icerik %}
+<h1>✨ Yapay zekânın önerileri</h1>
+<div class="yz-aciklama">
+    <span>Dolabındaki malzemelere göre önerildi.</span>
+    <ul class="yz-malzemeler">
+        <li class="stokta">dolabında var</li>
+        <li class="eksik">alman gerekiyor</li>
+    </ul>
+</div>
+
+{% include 'dolap/yapay_zeka_formu.html' with dugme_yazisi='🔄 Yeniden sor' %}
+
+<div class="kartlar">
+    {% for kart in kartlar %}
+    <div class="kart yz-karti">
+        <h3><span class="emoji">{{ kart.emoji }}</span> {{ kart.ad }}</h3>
+        <div class="yz-aciklama">
+            <span class="etiket">{{ kart.kategori_adi }}</span>
+            {% if kart.sure_dakika %}<span class="yz-suresi">⏱️ yaklaşık {{ kart.sure_dakika }} dakika</span>{% endif %}
+        </div>
+
+        <h4>Malzemeler</h4>
+        <ul class="yz-malzemeler">
+            {% for yazi in kart.stokta %}<li class="stokta">{{ yazi }}</li>{% endfor %}
+            {% for yazi in kart.eksik %}<li class="eksik">{{ yazi }}</li>{% endfor %}
+        </ul>
+
+        {% if kart.yapilis %}
+        <h4>Yapılışı</h4>
+        <ol>
+            {% for adim in kart.yapilis %}<li>{{ adim }}</li>{% endfor %}
+        </ol>
+        {% endif %}
+
+        {% if kart.kayitli_tarif %}
+        <p><a class="kart-baglanti" href="{% url 'tarif_detay' kart.kayitli_tarif.pk %}">✓ Tariflerinde var · Tarife git →</a></p>
+        {% else %}
+        <form method="post" action="{% url 'tarif_onerisini_kaydet' kart.sira %}">
+            {% csrf_token %}
+            <button type="submit" class="dugme">Tariflerime kaydet</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<p><a href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a></p>
+{% endblock %}

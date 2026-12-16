@@ -34,6 +34,42 @@
     </a>
 </section>
 
+<!-- Akıllı alışveriş: en çok yeni tarif açan en fazla 3 malzeme (moduller/alisveris.py) -->
+<section class="alisveris-bolumu">
+    <h2>🛒 Akıllı alışveriş</h2>
+    {% if alisveris.durum == 'oneri' %}
+    <p class="alisveris-cumlesi">Şunları alırsan <strong>{{ alisveris.acilan_tarifler|length }} yeni tarif</strong> yapabilirsin:</p>
+    <ul class="cipler">
+        {% for alinacak in alisveris.alinacaklar %}
+        <li class="cip">
+            <span class="cip-emoji">{{ alinacak.emoji }}</span>
+            <span>{{ alinacak.gorunen_ad }}</span>
+            <span class="cip-miktar">{{ alinacak.miktar_yazisi }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    <ul class="acilan-tarifler">
+        {% for kart in alisveris.tarif_kartlari %}
+        <li>
+            <a href="{% url 'tarif_detay' kart.tarif.pk %}">
+                {% if kart.tarif.fotograf %}
+                <img src="{% static kart.tarif.fotograf %}" alt="{{ kart.tarif.ad }}">
+                {% else %}
+                <span class="kucuk-emoji">{{ kart.emoji }}</span>
+                {% endif %}
+                <span>{{ kart.tarif.ad }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% elif alisveris.durum == 'acilmiyor' %}
+    <p>3 malzeme alsan bile tamamlanan bir tarif yok. Eksikleri görmek için
+        <a href="{% url 'tarifler_sayfasi' %}#alisveris">Tarifler</a> sayfasına bak.</p>
+    {% else %}
+    <p>✅ Şu an alışverişe gerek yok: dolabındakilerle bütün tarifler yapılabiliyor.</p>
+    {% endif %}
+</section>
+
 <!-- Telefondan açmak için QR kod (dar ekranda CSS ile gizlenir) -->
 {% if telefon %}
 <section class="telefon-karti">

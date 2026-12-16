@@ -1,11 +1,13 @@
 # Tüm testler. Çalıştırmak için: python manage.py test
 # Bölümler: birimler/stok (Faz 1), kalori (Faz 2), tarif eşleştirme (Faz 3), yemeği yaptım (Faz 4),
 # fotoğraftan ekleme (Faz 5). Gemini testleri gerçek API'yi ÇAĞIRMAZ; istemci unittest.mock ile taklit edilir.
+import base64
 import json
 import os
 import tempfile
 import urllib.error
 import urllib.parse
+from datetime import date, datetime, timedelta, timezone as saat_dilimi
 from io import StringIO
 from pathlib import Path
 from unittest import mock
@@ -16,11 +18,13 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
-from .models import KATEGORI_SECENEKLERI, Malzeme, StokKalemi, Tarif, TarifMalzemesi, ad_gorunumu
+from .models import (KATEGORI_SECENEKLERI, Malzeme, StokKalemi, Tarif, TarifMalzemesi, YemekGecmisi,
+                     ad_gorunumu)
 from .moduller import (birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama,
                        tarif_eslestirme, vikipedi,
-                       malzeme_listesi, qr)
+                       malzeme_listesi, qr, alisveris, gecmis, grafikler, istatistik, tarif_onerisi)
 
 
 class BirimlerTesti(TestCase):
@@ -980,7 +984,7 @@ class AnaSayfaOzetiTesti(TestCase):
         sonuc = ozet.ana_sayfa_ozeti()
         self.assertEqual(sonuc['yapilabilen_sayisi'], 6)
         self.assertEqual(len(sonuc['ilk_tarifler']), 3)
-        self.assertEqual(sonuc['ilk_tarifler'][0]['emoji'], '🍽️')
+        self.assertEqual(sonuc['ilk_tarifler'][0]['emoji'], '🍲')   # adda kelime yok: Ana yemek emojisi
 
     def test_stok_bosken_cokmez(self):
         StokKalemi.objects.all().delete()
@@ -1530,3 +1534,616 @@ class TelefonKartiTesti(TestCase):
         self.assertEqual(yanit.status_code, 200)
         self.assertNotContains(yanit, 'Telefonunla aç')
         self.assertIsNone(qr.telefon_karti())
+
+
+class AkilliAlisverisTesti(TestCase):
+    """Açgözlü alışveriş algoritması (moduller/alisveris.py)."""
+
+    def setUp(self):
+        # Her malzeme adet ile; 1 adet = 100 g (domates 120 g) ki gram karşılaştırması da denensin
+        self.malzemeler = {}
+        for ad in ['biber', 'domates', 'peynir', 'sogan', 'sucuk', 'un', 'yumurta', 'zeytin']:
+            gram = 100
+            if ad == 'domates':
+                gram = 120
+            self.malzemeler[ad] = Malzeme.objects.create(ad=ad, varsayilan_birim='adet', adet_gram=gram)
+
+    def _tarif(self, ad, malzemeler):
+        """malzemeler: [(malzeme adı, miktar, birim)] listesiyle tarif oluşturur."""
+        tarif = Tarif.objects.create(ad=ad, yapilis='-')
+        for malzeme_adi, miktar, birim in malzemeler:
+            TarifMalzemesi.objects.create(tarif=tarif, malzeme=self.malzemeler[malzeme_adi],
+                                          miktar=miktar, birim=birim)
+        return tarif
+
+    def _stok(self, *adlar):
+        """Verilen her malzemeden 10 adet stoğa koyar ve stok sözlüğünü döndürür."""
+        for ad in adlar:
+            StokKalemi.objects.create(malzeme=self.malzemeler[ad], miktar=10, birim='adet')
+        return stok.stok_sozlugu()
+
+    def _oneri(self, stok_sozlugu, en_fazla=3):
+        tarifler = Tarif.objects.order_by('ad')
+        return alisveris.alisveris_onerisi(tarifler, stok_sozlugu, en_fazla)
+
+    def _alinacak_adlar(self, sonuc):
+        adlar = []
+        for alinacak in sonuc['alinacaklar']:
+            adlar.append(alinacak['malzeme'].ad)
+        return adlar
+
+    def _tarif_adlari(self, sonuc):
+        adlar = []
+        for tarif in sonuc['acilan_tarifler']:
+            adlar.append(tarif.ad)
+        return sorted(adlar)
+
+    def test_bos_stok(self):
+        self._tarif('Domates Dilimi', [('domates', 2, 'adet')])
+        self._tarif('Yumurtalı Domates', [('domates', 1, 'adet'), ('yumurta', 2, 'adet')])
+        self._tarif('Börek', [('un', 1, 'adet'), ('peynir', 1, 'adet'), ('yumurta', 1, 'adet'),
+                              ('zeytin', 1, 'adet')])
+        sonuc = self._oneri({})
+        self.assertEqual(sonuc['durum'], 'oneri')
+        # 1. tur: domates 1 tarif açar. 2. tur: yumurta 1 tarif daha açar.
+        # 3. tur: Börek'in 4 eksiği var, açılmaz; o seçim sonunda atılır.
+        self.assertEqual(self._alinacak_adlar(sonuc), ['domates', 'yumurta'])
+        self.assertEqual(self._tarif_adlari(sonuc), ['Domates Dilimi', 'Yumurtalı Domates'])
+
+    def test_her_seyi_olan_stok_gerek_yok(self):
+        self._tarif('Menemen', [('domates', 2, 'adet'), ('yumurta', 2, 'adet'), ('biber', 1, 'adet')])
+        sonuc = self._oneri(self._stok('domates', 'yumurta', 'biber'))
+        self.assertEqual(sonuc['durum'], 'gerek_yok')
+        self.assertEqual(sonuc['alinacaklar'], [])
+
+    def test_tarif_yoksa_gerek_yok(self):
+        self.assertEqual(self._oneri({})['durum'], 'gerek_yok')
+
+    def test_bir_eksikli_tarifler(self):
+        # Yumurta stokta; her tarifin tek eksiği var. Domates 2 tarifi birden açar, önce o seçilir.
+        self._tarif('A', [('yumurta', 1, 'adet'), ('domates', 1, 'adet')])
+        self._tarif('B', [('yumurta', 1, 'adet'), ('domates', 1, 'adet')])
+        self._tarif('C', [('yumurta', 1, 'adet'), ('peynir', 1, 'adet')])
+        self._tarif('D', [('yumurta', 1, 'adet'), ('sucuk', 1, 'adet')])
+        self._tarif('E', [('yumurta', 1, 'adet'), ('zeytin', 1, 'adet')])
+        sonuc = self._oneri(self._stok('yumurta'))
+        # peynir, sucuk, zeytin 1'er tarif açar: eşitlikte alfabetik ilk ikisi alınır
+        self.assertEqual(self._alinacak_adlar(sonuc), ['domates', 'peynir', 'sucuk'])
+        self.assertEqual(self._tarif_adlari(sonuc), ['A', 'B', 'C', 'D'])
+
+    def test_esitlikte_alfabetik_ilk_secilir(self):
+        self._tarif('Zeytin Tabağı', [('zeytin', 5, 'adet')])
+        self._tarif('Haşlanmış Yumurta', [('yumurta', 2, 'adet')])
+        sonuc = self._oneri({}, en_fazla=1)
+        self.assertEqual(self._alinacak_adlar(sonuc), ['yumurta'])
+        self.assertEqual(self._tarif_adlari(sonuc), ['Haşlanmış Yumurta'])
+
+    def test_tarif_acilmazsa_eksigi_en_cok_azaltan_secilir(self):
+        # Hiçbir malzeme tek başına tarif açmıyor. biber 2 tarifte eksik, önce o seçilir;
+        # sonra sogan ilk tarifi tamamlar.
+        self._tarif('Biber Soğan', [('biber', 1, 'adet'), ('sogan', 1, 'adet')])
+        self._tarif('Biber Unlu', [('biber', 1, 'adet'), ('un', 1, 'adet'), ('peynir', 1, 'adet')])
+        sonuc = self._oneri({}, en_fazla=2)
+        self.assertEqual(self._alinacak_adlar(sonuc), ['biber', 'sogan'])
+        self.assertEqual(self._tarif_adlari(sonuc), ['Biber Soğan'])
+
+    def test_hic_acilmiyorsa_durum_acilmiyor(self):
+        self._tarif('Börek', [('un', 1, 'adet'), ('peynir', 1, 'adet'), ('yumurta', 1, 'adet'),
+                              ('zeytin', 1, 'adet')])
+        sonuc = self._oneri({})
+        self.assertEqual(sonuc['durum'], 'acilmiyor')
+        self.assertEqual(sonuc['alinacaklar'], [])
+
+    def test_miktar_acilan_tariflerin_en_buyugu(self):
+        # Stokta 1 yumurta var: tariflerden biri 2, diğeri 4 istiyor -> en çok 3 eksik
+        StokKalemi.objects.create(malzeme=self.malzemeler['yumurta'], miktar=1, birim='adet')
+        self._tarif('Omlet', [('yumurta', 2, 'adet')])
+        self._tarif('Kek', [('yumurta', 4, 'adet')])
+        sonuc = self._oneri(stok.stok_sozlugu())
+        self.assertEqual(sonuc['alinacaklar'][0]['miktar'], 3)
+        self.assertEqual(sonuc['alinacaklar'][0]['birim'], 'adet')
+
+    def test_farkli_birimler_gram_uzerinden_karsilastirilir(self):
+        # 2 adet domates = 240 g > 200 g, adetli olan seçilir
+        self._tarif('Salata', [('domates', 200, 'gram')])
+        self._tarif('Dolma', [('domates', 2, 'adet')])
+        sonuc = self._oneri({})
+        self.assertEqual(sonuc['alinacaklar'][0]['miktar'], 2)
+        self.assertEqual(sonuc['alinacaklar'][0]['birim'], 'adet')
+
+    def test_gramaji_bilinmeyen_tarif_atlanir(self):
+        gizem = Malzeme.objects.create(ad='gizem', varsayilan_birim='adet', adet_gram=0)
+        bozuk = Tarif.objects.create(ad='Bozuk', yapilis='-')
+        TarifMalzemesi.objects.create(tarif=bozuk, malzeme=gizem, miktar=1, birim='adet')
+        self._tarif('Omlet', [('yumurta', 2, 'adet')])
+        sonuc = self._oneri({})
+        self.assertEqual(self._tarif_adlari(sonuc), ['Omlet'])
+
+    def test_ana_sayfada_oneri_gorunur(self):
+        self._tarif('Omlet', [('yumurta', 2, 'adet')])
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertContains(yanit, 'Akıllı alışveriş')
+        self.assertContains(yanit, '1 yeni tarif')
+        self.assertContains(yanit, 'Yumurta')
+        self.assertContains(yanit, '2 adet')
+
+    def test_ana_sayfada_gerek_yok_mesaji(self):
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Şu an alışverişe gerek yok')
+
+    def test_ana_sayfada_acilmiyor_mesaji(self):
+        self._tarif('Börek', [('un', 1, 'adet'), ('peynir', 1, 'adet'), ('yumurta', 1, 'adet'),
+                              ('zeytin', 1, 'adet')])
+        yanit = self.client.get(reverse('ana_sayfa'))
+        self.assertContains(yanit, '3 malzeme alsan bile')
+
+
+class AkilliAlisverisDemoTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_demo_verisinde_oneri_cikar(self):
+        sonuc = alisveris.ana_sayfa_alisverisi()
+        self.assertEqual(sonuc['durum'], 'oneri')
+        self.assertTrue(1 <= len(sonuc['alinacaklar']) <= 3)
+        self.assertTrue(len(sonuc['acilan_tarifler']) >= 1)
+
+
+class GecmisKaydiTesti(TestCase):
+    """"Yemeği yaptım" başarılı olunca geçmiş kaydı oluşur."""
+    fixtures = ['malzemeler', 'demo']
+
+    def setUp(self):
+        self.menemen = Tarif.objects.get(ad='Menemen')
+
+    def test_basarili_dususte_kayit_olusur(self):
+        stok.tariften_dus(self.menemen)
+        kayit = YemekGecmisi.objects.get()
+        self.assertEqual(kayit.tarif, self.menemen)
+        self.assertEqual(kayit.toplam_kalori, kalori.tarif_kalorisi(self.menemen))
+        self.assertGreater(kayit.toplam_kalori, 0)
+        self.assertEqual(timezone.localdate(kayit.tarih), timezone.localdate())
+
+    def test_eksik_varsa_kayit_olusmaz(self):
+        StokKalemi.objects.all().delete()
+        stok.tariften_dus(self.menemen)
+        self.assertEqual(YemekGecmisi.objects.count(), 0)
+
+    def test_kayit_hata_verirse_stok_da_dusmez(self):
+        onceki = list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar'))
+        with mock.patch('dolap.moduller.gecmis.gecmise_kaydet', side_effect=RuntimeError('disk dolu')):
+            with self.assertRaises(RuntimeError):
+                stok.tariften_dus(self.menemen)
+        self.assertEqual(list(StokKalemi.objects.order_by('pk').values_list('pk', 'miktar')), onceki)
+
+    def test_yaptim_butonu_kayit_olusturur(self):
+        self.client.post(reverse('yemegi_yaptim', args=[self.menemen.pk]))
+        self.assertEqual(YemekGecmisi.objects.count(), 1)
+
+
+class IstatistikTesti(TestCase):
+    """pandas analizi (moduller/istatistik.py)."""
+    BUGUN = date(2026, 12, 17)
+
+    def setUp(self):
+        self.yumurta = Malzeme.objects.create(ad='yumurta', varsayilan_birim='adet', adet_gram=50)
+        self.pirinc = Malzeme.objects.create(ad='pirinç', varsayilan_birim='gram')
+
+    def _tarif(self, ad, malzeme=None, miktar=0, birim='gram'):
+        tarif = Tarif.objects.create(ad=ad, yapilis='-')
+        if malzeme is not None:
+            TarifMalzemesi.objects.create(tarif=tarif, malzeme=malzeme, miktar=miktar, birim=birim)
+        return tarif
+
+    def _kayit(self, tarif, kac_gun_once, kcal=100):
+        gun = self.BUGUN - timedelta(days=kac_gun_once)
+        tarih = timezone.make_aware(datetime(gun.year, gun.month, gun.day, 12, 0))
+        return YemekGecmisi.objects.create(tarif=tarif, tarih=tarih, toplam_kalori=kcal)
+
+    def _hesapla(self):
+        return istatistik.istatistikleri_hesapla(self.BUGUN)
+
+    def test_gecmis_bossa_none(self):
+        self.assertIsNone(self._hesapla())
+
+    def test_son_14_gun_toplanir_bos_gunler_sifir(self):
+        omlet = self._tarif('Omlet')
+        self._kayit(omlet, 0, 300)
+        self._kayit(omlet, 0, 200)
+        self._kayit(omlet, 13, 100)
+        self._kayit(omlet, 14, 999)   # 15. gün: grafiğe girmez
+        sonuc = self._hesapla()
+        gunluk = sonuc['gunluk_kalori']
+        self.assertEqual(len(gunluk), 14)
+        self.assertEqual(gunluk[0], (self.BUGUN - timedelta(days=13), 100))
+        self.assertEqual(gunluk[-1], (self.BUGUN, 500))
+        self.assertEqual(gunluk[5][1], 0)
+        self.assertEqual(sonuc['toplam_yemek'], 4)      # toplam sayıya eski kayıt da girer
+        self.assertEqual(sonuc['gunluk_ortalama'], 300)  # (500 + 100) / 2 dolu gün
+
+    def test_sadece_eski_kayit_varsa_ortalama_sifir(self):
+        self._kayit(self._tarif('Omlet'), 30)
+        sonuc = self._hesapla()
+        self.assertEqual(sonuc['gunluk_ortalama'], 0)
+        self.assertEqual(sonuc['toplam_yemek'], 1)
+
+    def test_gun_turkiye_saatine_gore(self):
+        # UTC 22:30 = Türkiye'de ertesi gün 01:30
+        YemekGecmisi.objects.create(tarif=self._tarif('Omlet'), toplam_kalori=50,
+                                    tarih=datetime(2026, 12, 16, 22, 30, tzinfo=saat_dilimi.utc))
+        self.assertEqual(self._hesapla()['gunluk_kalori'][-1], (self.BUGUN, 50))
+
+    def test_en_cok_yapilan_5_tarif_ve_esitlik(self):
+        for ad, kez in [('F', 1), ('E', 1), ('D', 1), ('C', 2), ('B', 2), ('A', 3)]:
+            tarif = self._tarif(ad)
+            for i in range(kez):
+                self._kayit(tarif, i)
+        sonuc = self._hesapla()
+        self.assertEqual(sonuc['en_cok_yapilan'], [('A', 3), ('B', 2), ('C', 2), ('D', 1), ('E', 1)])
+        self.assertEqual(sonuc['en_sevilen'], 'A')
+
+    def test_tuketilen_malzeme_gram_cinsinden(self):
+        omlet = self._tarif('Omlet', self.yumurta, 3, 'adet')   # 150 g
+        pilav = self._tarif('Pilav', self.pirinc, 200, 'gram')
+        self._kayit(omlet, 0)
+        self._kayit(omlet, 1)
+        self._kayit(pilav, 2)
+        self.assertEqual(self._hesapla()['en_cok_tuketilen'], [('yumurta', 300), ('pirinç', 200)])
+
+    def test_gramaji_bilinmeyen_malzeme_atlanir(self):
+        gizem = Malzeme.objects.create(ad='gizem', varsayilan_birim='adet', adet_gram=0)
+        self._kayit(self._tarif('Bozuk', gizem, 1, 'adet'), 0)
+        sonuc = self._hesapla()
+        self.assertEqual(sonuc['en_cok_tuketilen'], [])
+        self.assertEqual(sonuc['toplam_yemek'], 1)
+
+
+class GrafikTesti(TestCase):
+    def _png_mi(self, metin):
+        self.assertTrue(metin.startswith('data:image/png;base64,'))
+        veri = base64.b64decode(metin.split(',', 1)[1])
+        self.assertEqual(veri[:8], b'\x89PNG\r\n\x1a\n')
+
+    def test_uc_grafik_bellekte_png_uretir(self):
+        gunluk = [(date(2026, 12, 16), 0), (date(2026, 12, 17), 500)]
+        self._png_mi(grafikler.kalori_grafigi(gunluk))
+        self._png_mi(grafikler.tarif_grafigi([('Menemen', 3), ('Omlet', 1)]))
+        self._png_mi(grafikler.malzeme_grafigi([('yumurta', 300), ('beyaz peynir', 50)]))
+
+    def test_bos_listeyle_cokmez(self):
+        self._png_mi(grafikler.malzeme_grafigi([]))
+
+    def test_arka_uc_agg(self):
+        self.assertEqual(grafikler.matplotlib.get_backend().lower(), 'agg')
+
+
+class IstatistikSayfasiTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_gecmis_bossa_mesaj(self):
+        yanit = self.client.get(reverse('istatistik_sayfasi'))
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Henüz yemek yapılmadı')
+        self.assertNotContains(yanit, 'data:image/png')
+
+    def test_ozet_sayilar_ve_uc_grafik(self):
+        stok.tariften_dus(Tarif.objects.get(ad='Menemen'))
+        yanit = self.client.get(reverse('istatistik_sayfasi'))
+        self.assertContains(yanit, 'data:image/png;base64,', count=3)
+        self.assertContains(yanit, 'toplam yapılan yemek')
+        self.assertContains(yanit, 'en sevilen tarif')
+        self.assertContains(yanit, 'Menemen')
+
+    def test_menude_link_ve_aktif(self):
+        yanit = self.client.get(reverse('istatistik_sayfasi'))
+        self.assertContains(yanit, 'class="aktif">📊 İstatistik')
+        self.assertContains(self.client.get(reverse('ana_sayfa')), '📊 İstatistik')
+
+
+class GecmisFixtureTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_yukle_komutu_25_kayit_ve_bugune_tasir(self):
+        call_command('gecmis_yukle', stdout=StringIO())
+        call_command('gecmis_yukle', stdout=StringIO())   # ikinci kez: kayıtlar çoğalmaz
+        self.assertEqual(YemekGecmisi.objects.count(), 25)
+        gunler = []
+        for kayit in YemekGecmisi.objects.all():
+            gunler.append(timezone.localdate(kayit.tarih))
+            self.assertEqual(kayit.toplam_kalori, kalori.tarif_kalorisi(kayit.tarif))
+        self.assertEqual(max(gunler), timezone.localdate())
+        self.assertEqual(min(gunler), timezone.localdate() - timedelta(days=13))
+        self.assertEqual(len(set(gunler)), 14)
+
+    def test_tasima_gercek_kayda_dokunmaz(self):
+        eski = timezone.now() - timedelta(days=100)
+        gercek = YemekGecmisi.objects.create(tarif=Tarif.objects.get(ad='Menemen'), tarih=eski)
+        call_command('gecmis_yukle', stdout=StringIO())
+        gercek.refresh_from_db()
+        self.assertEqual(gercek.tarih, eski)
+
+    def test_ornek_kayit_yoksa_sifir(self):
+        self.assertEqual(gecmis.demo_tarihlerini_bugune_tasi(), 0)
+
+
+def _yz_cevabi(tarifler):
+    """Gemini'nin tarif önerisi cevabını taklit eden JSON metni."""
+    return json.dumps(tarifler, ensure_ascii=False)
+
+
+SAHTE_ONERI = {
+    'ad': 'Domatesli Yumurta',
+    'kategori': 'kahvalti',
+    'kullanilan_malzemeler': [
+        {'ad': 'domates', 'miktar': 2, 'birim': 'adet'},
+        {'ad': 'Yumurta', 'miktar': 2, 'birim': 'adet'},
+        {'ad': 'ejder meyvesi', 'miktar': 1, 'birim': 'adet'},   # listede yok: atılmalı
+    ],
+    'stokta_olmayan_malzemeler': [{'ad': 'sucuk', 'miktar': 100, 'birim': 'gram'}],
+    'yapilis': ['Domatesi doğra.', 'Yumurtaları kır, pişir.'],
+    'sure_dakika': 15,
+}
+
+
+@mock.patch('dolap.moduller.tanima_api.terminal_yaz', new=mock.Mock())   # terminale yazmasın
+class TarifOnerisiAyristirmaTesti(TestCase):
+    """Gemini'nin JSON cevabının kontrolü (gerçek API çağrılmaz)."""
+    fixtures = ['malzemeler']
+
+    def test_listede_olmayan_malzeme_atilir_ve_adlar_duzelir(self):
+        sonuc = tarif_onerisi.cevabi_ayristir(_yz_cevabi([SAHTE_ONERI]))
+        adlar = []
+        for satir in sonuc[0]['malzemeler']:
+            adlar.append(satir['ad'])
+        self.assertEqual(adlar, ['domates', 'yumurta', 'sucuk'])   # "Yumurta" -> "yumurta"
+        self.assertEqual(sonuc[0]['kategori'], 'kahvalti')
+        self.assertEqual(sonuc[0]['sure_dakika'], 15)
+        self.assertEqual(sonuc[0]['yapilis'], ['Domatesi doğra.', 'Yumurtaları kır, pişir.'])
+
+    def test_turkce_karaktersiz_ad_bulunur(self):
+        oneri = dict(SAHTE_ONERI, kullanilan_malzemeler=[{'ad': 'sogan', 'miktar': 1, 'birim': 'adet'}],
+                     stokta_olmayan_malzemeler=[])
+        self.assertEqual(tarif_onerisi.cevabi_ayristir(_yz_cevabi([oneri]))[0]['malzemeler'][0]['ad'], 'soğan')
+
+    def test_hatali_satirlar_atlanir(self):
+        oneri = dict(SAHTE_ONERI, kategori='uzay yemeği', stokta_olmayan_malzemeler=[], kullanilan_malzemeler=[
+            {'ad': 'un', 'miktar': 2, 'birim': 'adet'},         # unun 1 adedi bilinmiyor
+            {'ad': 'domates', 'miktar': 0, 'birim': 'adet'},    # sıfır miktar
+            {'ad': 'biber', 'miktar': 'çok', 'birim': 'adet'},  # sayı değil
+            {'ad': 'peynir', 'miktar': 50, 'birim': 'kilo'},    # bilinmeyen birim
+            {'ad': 'soğan', 'miktar': 1, 'birim': 'adet'},
+            {'ad': 'soğan', 'miktar': 5, 'birim': 'adet'},      # tekrar: ilki kalır
+            {'ad': 'tuz', 'miktar': 5, 'birim': 'gram'},        # her evde var: yazılmaz
+            {'ad': 'Su', 'miktar': 500, 'birim': 'gram'},
+        ])
+        sonuc = tarif_onerisi.cevabi_ayristir(_yz_cevabi([oneri]))
+        self.assertEqual(sonuc[0]['malzemeler'], [{'ad': 'soğan', 'miktar': 1.0, 'birim': 'adet'}])
+        self.assertEqual(sonuc[0]['kategori'], 'ana_yemek')   # geçersiz kategori -> Ana yemek
+
+    def test_malzemesi_kalmayan_ya_da_adsiz_tarif_atilir_en_fazla_uc(self):
+        bos = dict(SAHTE_ONERI, ad='Hayali', kullanilan_malzemeler=[{'ad': 'ejder meyvesi', 'miktar': 1,
+                                                                    'birim': 'adet'}],
+                   stokta_olmayan_malzemeler=[])
+        adsiz = dict(SAHTE_ONERI, ad='  ')
+        liste = [bos, adsiz, 'metin']
+        for i in range(5):
+            liste.append(dict(SAHTE_ONERI, ad=f'Tarif {i}'))
+        sonuc = tarif_onerisi.cevabi_ayristir(_yz_cevabi(liste))
+        self.assertEqual(len(sonuc), 3)
+        self.assertEqual(sonuc[0]['ad'], 'Tarif 0')
+
+    def test_bozuk_json_tanima_hatasi(self):
+        for metin in ['Merhaba!', '{"ad": "Menemen"}', '', None]:
+            with self.subTest(metin=metin):
+                with self.assertRaises(tanima_api.TanimaHatasi) as hata:
+                    tarif_onerisi.cevabi_ayristir(metin)
+                self.assertEqual(str(hata.exception), tarif_onerisi.HATA_MESAJI)
+
+    def test_sema_istenen_alanlari_icerir(self):
+        alanlar = tarif_onerisi.CEVAP_SEMASI['items']['required']
+        for alan in ['ad', 'kategori', 'kullanilan_malzemeler', 'stokta_olmayan_malzemeler',
+                     'yapilis', 'sure_dakika']:
+            self.assertIn(alan, alanlar)
+        kategori = tarif_onerisi.CEVAP_SEMASI['items']['properties']['kategori']
+        self.assertIn('corba', kategori['enum'])
+
+
+@mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'sahte-anahtar', 'GEMINI_MODEL': '', 'GEMINI_YEDEK_MODEL': ''})
+@mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+@mock.patch('dolap.moduller.tanima_api.genai.Client')
+class TarifOnerisiApiTesti(TestCase):
+    """tarif_oner: mevcut Gemini yolunu (yedek model, zaman aşımı, terminal) kullanır. Gerçek API çağrılmaz."""
+    fixtures = ['malzemeler', 'demo']
+
+    def _oner(self):
+        return tarif_onerisi.tarif_oner(list(stok.stok_listesi()))
+
+    def test_prompta_stok_miktarlari_ve_malzeme_listesi_gider(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.return_value = mock.Mock(text=_yz_cevabi([SAHTE_ONERI]))
+        sonuc = self._oner()
+        self.assertEqual(sonuc[0]['ad'], 'Domatesli Yumurta')
+
+        cagri = sahte_istemci.return_value.models.generate_content.call_args
+        prompt = cagri.kwargs['contents'][0]
+        self.assertIn('- domates: 3 adet', prompt)
+        self.assertIn('- peynir: 200 g', prompt)
+        self.assertIn('pirinç (gram)', prompt)          # kullanılabilecek malzemeler, birimleriyle
+        self.assertIn('Menemen', prompt)                # bilinen tarifler önerilmesin
+        self.assertEqual(cagri.kwargs['config'].response_schema, tarif_onerisi.CEVAP_SEMASI)
+        self.assertEqual(cagri.kwargs['model'], 'gemini-3.8-flash')
+        self.assertEqual(sahte_istemci.call_args.kwargs['http_options'].timeout,
+                         tanima_api.ZAMAN_ASIMI_SANIYE * 1000)
+        self.assertIn('Tarif önerisi', sahte_yaz.call_args.args[1])
+
+    def test_503te_yedek_modelle_dener(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = [
+            _kodlu_hata(503), mock.Mock(text=_yz_cevabi([SAHTE_ONERI]))]
+        self.assertEqual(len(self._oner()), 1)
+        modeller = []
+        for cagri in sahte_istemci.return_value.models.generate_content.call_args_list:
+            modeller.append(cagri.kwargs['model'])
+        self.assertEqual(modeller, ['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+
+    def test_servis_hatasi_turkce_mesaj(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.side_effect = ConnectionError('ağ yok')
+        with self.assertRaises(tanima_api.TanimaHatasi) as hata:
+            self._oner()
+        self.assertEqual(str(hata.exception), tarif_onerisi.HATA_MESAJI)
+
+    def test_zaman_asimi_mesaji(self, sahte_istemci, sahte_yaz):
+        class ReadTimeout(Exception):
+            pass
+        sahte_istemci.return_value.models.generate_content.side_effect = ReadTimeout('yavaş')
+        with self.assertRaises(tanima_api.TanimaHatasi) as hata:
+            self._oner()
+        self.assertIn('20 saniyede cevap vermedi', str(hata.exception))
+
+    def test_uygun_tarif_cikmazsa_mesaj(self, sahte_istemci, sahte_yaz):
+        sahte_istemci.return_value.models.generate_content.return_value = mock.Mock(text='[]')
+        with self.assertRaises(tanima_api.TanimaHatasi) as hata:
+            self._oner()
+        self.assertEqual(str(hata.exception), tarif_onerisi.BOS_CEVAP_MESAJI)
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+    def test_anahtar_yoksa_api_cagrilmaz(self, sahte_istemci, sahte_yaz):
+        with self.assertRaises(tanima_api.TanimaHatasi):
+            self._oner()
+        sahte_istemci.assert_not_called()
+
+
+@mock.patch('dolap.moduller.tanima_api.terminal_yaz', new=mock.Mock())   # terminale yazmasın
+class TarifOnerisiKartTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def _kart(self, oneri=SAHTE_ONERI):
+        oneriler = tarif_onerisi.cevabi_ayristir(_yz_cevabi([oneri]))
+        return tarif_onerisi.onerileri_hazirla(oneriler, stok.stok_sozlugu())[0]
+
+    def test_stokta_olan_ve_eksik_gercek_stokla_ayrilir(self):
+        # Model "kullanılan" dese bile 5 yumurta stokta (2) yok: eksik sayılır
+        oneri = dict(SAHTE_ONERI, kullanilan_malzemeler=[{'ad': 'domates', 'miktar': 2, 'birim': 'adet'},
+                                                         {'ad': 'yumurta', 'miktar': 5, 'birim': 'adet'}])
+        kart = self._kart(oneri)
+        self.assertEqual(kart['stokta'], ['🍅 Domates: 2 adet'])
+        self.assertEqual(len(kart['eksik']), 2)
+        self.assertIn('Yumurta: 5 adet', kart['eksik'][0])
+        self.assertIn('Sucuk: 100 g', kart['eksik'][1])
+        self.assertEqual(kart['emoji'], '🍳')              # Kahvaltılık kategorisinin emojisi
+        self.assertEqual(kart['kategori_adi'], 'Kahvaltılık')
+        self.assertIsNone(kart['kayitli_tarif'])
+
+    def test_kaydet_normal_tarif_olusturur(self):
+        oneri = tarif_onerisi.cevabi_ayristir(_yz_cevabi([SAHTE_ONERI]))[0]
+        tarif, yeni_mi = tarif_onerisi.tarife_kaydet(oneri)
+        self.assertTrue(yeni_mi)
+        self.assertEqual(tarif.kategori, 'kahvalti')
+        self.assertEqual(tarif.fotograf, '')
+        self.assertEqual(tarif.yapilis, '1. Domatesi doğra.\n2. Yumurtaları kır, pişir.')
+        self.assertIn('15 dakika', tarif.aciklama)
+        self.assertEqual(tarif.malzemeler.count(), 3)
+        # Normal tarif gibi stokla karşılaştırılabilir: sadece sucuk eksik
+        eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok.stok_sozlugu())
+        self.assertEqual(len(eksikler), 1)
+        self.assertEqual(eksikler[0]['ad'], 'sucuk')
+
+    def test_ayni_adli_tarif_tekrar_kaydedilmez(self):
+        oneri = tarif_onerisi.cevabi_ayristir(_yz_cevabi([dict(SAHTE_ONERI, ad='MENEMEN')]))[0]
+        once = Tarif.objects.count()
+        tarif, yeni_mi = tarif_onerisi.tarife_kaydet(oneri)
+        self.assertFalse(yeni_mi)
+        self.assertEqual(tarif.ad, 'Menemen')
+        self.assertEqual(Tarif.objects.count(), once)
+        self.assertEqual(self._kart(dict(SAHTE_ONERI, ad='menemen'))['kayitli_tarif'], tarif)
+
+
+@mock.patch('dolap.moduller.tanima_api.terminal_yaz', new=mock.Mock())   # terminale yazmasın
+class TarifOnerisiSayfaTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def _sor(self):
+        oneriler = tarif_onerisi.cevabi_ayristir(_yz_cevabi([SAHTE_ONERI, dict(SAHTE_ONERI, ad='Sucuklu Tost')]))
+        with mock.patch('dolap.moduller.tarif_onerisi.tarif_oner', return_value=oneriler) as sahte:
+            yanit = self.client.post(reverse('tarif_onerileri'), follow=True)
+        return yanit, sahte
+
+    def test_tarifler_sayfasinda_dugme_ve_bekleme_yazisi(self):
+        yanit = self.client.get(reverse('tarifler_sayfasi'))
+        self.assertContains(yanit, '✨ Yapay zekâya sor')
+        self.assertContains(yanit, 'Tarifler düşünülüyor...')
+        self.assertContains(yanit, f'action="{reverse("tarif_onerileri")}"')
+
+    def test_oneriler_kart_olarak_gorunur(self):
+        yanit, sahte = self._sor()
+        sahte.assert_called_once()
+        self.assertContains(yanit, 'Domatesli Yumurta')
+        self.assertContains(yanit, 'Sucuklu Tost')
+        self.assertContains(yanit, '<li class="stokta">🍅 Domates: 2 adet</li>', html=True)
+        self.assertContains(yanit, 'class="eksik"', count=3)   # açıklama + 2 karttaki sucuk
+        self.assertContains(yanit, 'Tariflerime kaydet', count=2)
+        self.assertContains(yanit, 'yaklaşık 15 dakika')
+
+    def test_sayfa_yenilenince_api_tekrar_cagrilmaz(self):
+        self._sor()
+        with mock.patch('dolap.moduller.tarif_onerisi.tarif_oner') as sahte:
+            yanit = self.client.get(reverse('tarif_onerileri'))
+        sahte.assert_not_called()
+        self.assertContains(yanit, 'Domatesli Yumurta')
+
+    def test_oneri_yokken_sayfa_tariflere_doner(self):
+        yanit = self.client.get(reverse('tarif_onerileri'))
+        self.assertRedirects(yanit, reverse('tarifler_sayfasi'))
+
+    def test_hata_olursa_turkce_mesaj_sayfa_cokmez(self):
+        hata = tanima_api.TanimaHatasi(tarif_onerisi.HATA_MESAJI)
+        with mock.patch('dolap.moduller.tarif_onerisi.tarif_oner', side_effect=hata):
+            yanit = self.client.post(reverse('tarif_onerileri'), follow=True)
+        self.assertEqual(yanit.status_code, 200)
+        self.assertContains(yanit, 'Yapay zekâ şu an tarif öneremiyor')
+        self.assertContains(yanit, 'Menemen')   # tarifler sayfası normal çalışıyor
+
+    @mock.patch.dict(os.environ, {'GEMINI_API_KEY': ''})
+    @mock.patch('dolap.moduller.tanima_api.terminal_yaz')
+    def test_anahtar_yoksa_mesaj(self, sahte_yaz):
+        yanit = self.client.post(reverse('tarif_onerileri'), follow=True)
+        self.assertContains(yanit, 'Yapay zekâ şu an tarif öneremiyor')
+
+    def test_bos_stokta_api_cagrilmaz(self):
+        StokKalemi.objects.all().delete()
+        with mock.patch('dolap.moduller.tarif_onerisi.tarif_oner') as sahte:
+            yanit = self.client.post(reverse('tarif_onerileri'), follow=True)
+        sahte.assert_not_called()
+        self.assertContains(yanit, 'Dolabın boş')
+
+    def test_kaydet_ve_ikinci_kez_kaydetmez(self):
+        self._sor()
+        once = Tarif.objects.count()
+        yanit = self.client.post(reverse('tarif_onerisini_kaydet', args=[0]), follow=True)
+        self.assertContains(yanit, 'Domatesli Yumurta tariflerine kaydedildi.')
+        self.assertContains(yanit, 'Tariflerinde var')
+        self.assertContains(yanit, 'Tariflerime kaydet', count=1)   # diğer kart hâlâ kaydedilebilir
+
+        yanit = self.client.post(reverse('tarif_onerisini_kaydet', args=[0]), follow=True)
+        self.assertContains(yanit, 'zaten var, tekrar kaydedilmedi')
+        self.assertEqual(Tarif.objects.count(), once + 1)
+
+        # Kaydedilen tarif Tarifler sayfasında fotoğrafsız, kategori emojisiyle görünür
+        tarif = Tarif.objects.get(ad='Domatesli Yumurta')
+        self.assertContains(self.client.get(reverse('tarif_detay', args=[tarif.pk])), 'Domatesli Yumurta')
+
+    def test_olmayan_oneri_numarasi_cokmez(self):
+        yanit = self.client.post(reverse('tarif_onerisini_kaydet', args=[7]), follow=True)
+        self.assertContains(yanit, 'Bu öneri artık yok')
+
+    def test_kaydet_get_ile_kaydetmez(self):
+        self._sor()
+        once = Tarif.objects.count()
+        self.client.get(reverse('tarif_onerisini_kaydet', args=[0]))
+        self.assertEqual(Tarif.objects.count(), once)
+
+
+class KategoriEmojisiTesti(TestCase):
+    def test_adda_kelime_yoksa_kategori_emojisi(self):
+        self.assertEqual(emoji.tarif_emojisi('Anneannemin Yemeği', 'corba'), '🥣')
+        self.assertEqual(emoji.tarif_emojisi('Peynirli Makarna', 'corba'), '🍝')   # ad önce gelir
+        self.assertEqual(emoji.tarif_emojisi('Anneannemin Yemeği'), '🍽️')
+        self.assertEqual(emoji.kategori_emojisi('bilinmeyen'), '🍽️')
