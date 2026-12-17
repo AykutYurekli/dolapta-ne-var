@@ -19,13 +19,15 @@ Mühendislikte Bilgisayar Uygulamaları (MBU) dersi için dönem projesi. Kullan
 | API anahtarı | `GEMINI_API_KEY` ortam değişkeni, `.env` dosyasından `python-dotenv` ile okunur |
 | Model adı | `GEMINI_MODEL` ortam değişkeni; yoksa koddaki varsayılan. Varsayılanı yazmadan önce https://ai.google.dev/gemini-api/docs/models adresinden güncel, ücretsiz katmanda çalışan bir "flash" modelini kontrol et. |
 | Arayüz | Django şablonları + sade CSS (tek `style.css`). JavaScript framework yok. Gerekirse en fazla birkaç satır düz JS. |
-| Testler | Django'nun kendi test aracı (`python manage.py test`) |
+| Testler | Django'nun kendi test aracı (`python manage.py test`); kapsam ölçümü `coverage` ile |
 
 Ek paket ekleme. Gerçekten gerekirse önce kullanıcıya sor ve `requirements.txt` dosyasını güncelle.
 
 İstisna (kullanıcı onayladı): `qrcode`, ana sayfadaki "Telefonunla aç" QR kodu için. Sadece SVG çıktısı kullanılır; Pillow eklenmez.
 
 İstisna (kullanıcı onayladı): `pandas` ve `matplotlib`, İstatistik sayfası için. `pandas` yalnızca `moduller/istatistik.py`, `matplotlib` yalnızca `moduller/grafikler.py` içinde kullanılır; grafikler Agg backend ile bellekte üretilir, dosyaya yazılmaz. (`matplotlib` kendi bağımlılığı olarak Pillow kurar; kodda Pillow kullanılmaz.)
+
+İstisna (kullanıcı onayladı): `coverage`, test kapsamını ölçmek için. Uygulama kodu kullanmaz; ayarı `.coveragerc` içinde, HTML raporu `htmlcov/` klasörüne yazılır (commit edilmez).
 
 ## Klasör yapısı (hedef)
 
@@ -40,7 +42,7 @@ dolapta-ne-var/
 ├── manage.py
 ├── mutfak/               # Django proje ayarları
 ├── dolap/                # Django uygulaması
-│   ├── models.py         # Malzeme, StokKalemi, Tarif, TarifMalzemesi
+│   ├── models.py         # Malzeme, StokKalemi, Tarif, TarifMalzemesi, AlisverisKalemi
 │   ├── views.py          # Sadece istek al, modülü çağır, şablon döndür
 │   ├── forms.py
 │   ├── urls.py
@@ -55,6 +57,7 @@ dolapta-ne-var/
 │       ├── stok.py               # stok ekle / düzenle / sil / düş
 │       ├── kalori.py             # kcal hesabı
 │       ├── tarif_eslestirme.py   # tarif - stok karşılaştırması
+│       ├── alisveris_listesi.py  # alışveriş listesi: ekle (topla) / işaretle / dolaba ekle
 │       ├── goruntu_isleme.py     # OpenCV: oku, boyutlandır, JPEG'e çevir
 │       └── tanima_api.py         # Gemini çağrısı ve cevabı ayrıştırma
 └── docs/
@@ -68,6 +71,7 @@ dolapta-ne-var/
 - **StokKalemi**: `malzeme` (Malzeme'ye bağlı, malzeme başına tek kayıt), `miktar` (ondalıklı sayı), `birim` ("adet" / "gram").
 - **Tarif**: `ad`, `aciklama`, `yapilis`.
 - **TarifMalzemesi**: `tarif`, `malzeme`, `miktar`, `birim`.
+- **AlisverisKalemi**: `malzeme` (malzeme başına tek satır), `miktar`, `birim`, `alindi`, `eklenme_tarihi`.
 
 Kural: Adet ile gram karşılaştırılacaksa **her zaman** `birimler.py` içindeki fonksiyonla gramaja çevir. Başka yerde dönüşüm yazma.
 
@@ -78,7 +82,7 @@ Kural: Adet ile gram karşılaştırılacaksa **her zaman** `birimler.py` içind
 3. **İş mantığı `dolap/moduller/` içinde.** `views.py` sadece formu okur, modül fonksiyonunu çağırır, sonucu şablona verir. Modüller mümkün olduğunca saf Python olsun ki test etmesi ve anlatması kolay olsun.
 4. **Her modülün başında** 2–4 satırlık Türkçe açıklama yorumu olsun: bu modül ne yapar, hangi fonksiyonlar önemli.
 5. **Her fonksiyonun** kısa bir Türkçe docstring'i olsun.
-6. **Arayüz Türkçe, sade, büyük yazılı.** Sunumda projeksiyonda okunacak. Üstte sabit menü: Ana sayfa, Dolabım, Tarifler, Fotoğrafla Ekle, İstatistik (aktif sayfa vurgulanır). Tema renkleri `style.css` başındaki `:root` değişkenlerindedir; yazı tipi (Nunito) `static/dolap/fonts/` içinden yüklenir, internet gerekmez. Başarı/hata mesajları için Django `messages` kullan.
+6. **Arayüz Türkçe, sade, büyük yazılı.** Sunumda projeksiyonda okunacak. Üstte sabit menü: Ana sayfa, Dolabım, Tarifler, Fotoğrafla Ekle, Alışveriş listem, İstatistik (aktif sayfa vurgulanır). Tema renkleri `style.css` başındaki `:root` değişkenlerindedir; yazı tipi (Nunito) `static/dolap/fonts/` içinden yüklenir, internet gerekmez. Başarı/hata mesajları için Django `messages` kullan.
 7. **Hata durumunda çökme.** API anahtarı yoksa veya Gemini hata verirse kullanıcıya Türkçe ve anlaşılır bir mesaj göster, elle ekleme çalışmaya devam etsin.
 8. **Gizli bilgi koda yazılmaz.** API anahtarı sadece `.env` içinde. `.env` asla commit edilmez; `.env.example` edilir.
 9. **Stoktan düşme atomik olsun.** Önce tüm malzemeler kontrol edilir. Biri bile yetersizse hiçbir şey düşülmez ve eksikler gösterilir. Kayıt `transaction.atomic()` içinde yapılır.

@@ -3,11 +3,12 @@ import base64
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
-from .forms import FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
-from .models import StokKalemi, Tarif, ad_gorunumu
-from .moduller import (alisveris, birimler, emoji, goruntu_isleme, grafikler, istatistik, kalori,
-                       malzeme_listesi, ozet, qr, stok, tanima_api, tarif_arama, tarif_eslestirme,
+from .forms import AlisverisEkleForm, FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
+from .models import AlisverisKalemi, StokKalemi, Tarif, ad_gorunumu
+from .moduller import (alisveris, alisveris_listesi, birimler, emoji, goruntu_isleme, grafikler, istatistik, kalori,
+                       malzeme_listesi, ozet, porsiyon, qr, stok, tanima_api, tarif_arama, tarif_eslestirme,
                        tarif_onerisi)
 
 
@@ -27,6 +28,7 @@ def istatistik_sayfasi(request):
     if sonuc is not None:
         resimler = {
             'kalori': grafikler.kalori_grafigi(sonuc['gunluk_kalori']),
+            'kalori_dar': grafikler.kalori_grafigi(sonuc['gunluk_kalori'], grafikler.KUCUK_BOYUT),   # telefon
             'tarif': grafikler.tarif_grafigi(sonuc['en_cok_yapilan']),
             'malzeme': grafikler.malzeme_grafigi(sonuc['en_cok_tuketilen']),
         }
@@ -213,36 +215,44 @@ def tarif_onerisini_kaydet(request, sira):
 
 
 def tarif_detay(request, pk):
-    """Tarifin malzemelerini (stokta var/yok işaretiyle) ve yapılışını gösterir."""
+    """Tarifin malzemelerini (stokta var/yok işaretiyle) ve yapılışını gösterir.
+
+    Adresteki ?kisi=4 ile miktarlar 4 kişiye göre hesaplanır; yoksa tarifin kendi porsiyonu.
+    """
     tarif = get_object_or_404(Tarif, pk=pk)
-    return _tarif_detay_goster(request, tarif, [])
+    kisi = porsiyon.kisi_sayisi_oku(request.GET.get('kisi'), tarif.porsiyon)
+    return _tarif_detay_goster(request, tarif, kisi, [])
 
 
 def yemegi_yaptim(request, pk):
-    """POST: tarifin malzemelerini stoktan düşer. Eksik varsa stok değişmez, eksikler gösterilir."""
+    """POST: tarifin malzemelerini seçilen kişi sayısına göre stoktan düşer.
+
+    Eksik varsa stok değişmez, eksikler gösterilir.
+    """
     tarif = get_object_or_404(Tarif, pk=pk)
     if request.method != 'POST':
         return redirect('tarif_detay', pk=pk)
 
+    kisi = porsiyon.kisi_sayisi_oku(request.POST.get('kisi'), tarif.porsiyon)
     try:
-        basarili, eksikler = stok.tariften_dus(tarif)
+        basarili, eksikler = stok.tariften_dus(tarif, kisi)
     except ValueError as hata:
         messages.error(request, 'Yemek kaydedilemedi, stok değişmedi. ' + str(hata))
-        return redirect('tarif_detay', pk=pk)
+        return redirect(reverse('tarif_detay', args=[pk]) + f'?kisi={kisi}')
 
     if basarili:
         messages.success(request, 'Afiyet olsun! Stok güncellendi.')
         return redirect('stok_sayfasi')
 
     messages.error(request, 'Yemek kaydedilemedi, stok değişmedi. Eksik malzemeler:')
-    return _tarif_detay_goster(request, tarif, _eksik_yazilari(eksikler))
+    return _tarif_detay_goster(request, tarif, kisi, _eksik_yazilari(eksikler))
 
 
-def _tarif_detay_goster(request, tarif, dusme_eksikleri):
-    """Tarif detay sayfasını hazırlar. dusme_eksikleri: 'Yemeği yaptım' başarısızsa kırmızı liste."""
+def _tarif_detay_goster(request, tarif, kisi, dusme_eksikleri):
+    """Tarif detay sayfasını kisi sayısına göre hazırlar. dusme_eksikleri: 'Yemeği yaptım' başarısızsa kırmızı liste."""
     hata = ''
     try:
-        eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok.stok_sozlugu())
+        eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok.stok_sozlugu(), kisi)
     except ValueError as hata_nesnesi:
         eksikler = []
         hata = str(hata_nesnesi)
@@ -252,12 +262,12 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
         eksik_adlari[eksik['ad']] = eksik
 
     satirlar = []
-    for tarif_malzemesi in tarif.malzemeler.select_related('malzeme'):
-        ad = tarif_malzemesi.malzeme.ad
+    for olcekli in porsiyon.olcekli_malzemeler(tarif, kisi):
+        ad = olcekli['malzeme'].ad
         satir = {
             'ad': ad_gorunumu(ad),
             'emoji': emoji.malzeme_emojisi(ad),
-            'miktar': birimler.miktar_yazisi(tarif_malzemesi.miktar, tarif_malzemesi.birim),
+            'miktar': birimler.miktar_yazisi(olcekli['miktar'], olcekli['birim']),
             'var': ad not in eksik_adlari,
             'eksik': '',
         }
@@ -274,6 +284,9 @@ def _tarif_detay_goster(request, tarif, dusme_eksikleri):
         'oneri': tarif_eslestirme.oneri_cumlesi(tarif, eksikler),
         'yapilabilir': len(eksikler) == 0,
         'dusme_eksikleri': dusme_eksikleri,
+        'kisi': kisi,
+        'kisi_secenekleri': porsiyon.kisi_secenekleri(),
+        'tahmini_kalori': kalori.tarif_kalorisi(tarif, kisi),
     })
 
 
@@ -359,3 +372,102 @@ def fotograf_onayla(request):
 
     messages.success(request, f'{sayi} malzeme stoğa eklendi.')
     return redirect('stok_sayfasi')
+
+
+def alisveris_sayfasi(request):
+    """GET: alışveriş listesini gösterir. POST: formdaki ürünü listeye ekler (aynı malzeme varsa miktarı toplar)."""
+    if request.method == 'POST':
+        form = AlisverisEkleForm(request.POST)
+        if form.is_valid():
+            try:
+                alisveris_listesi.listeye_ekle(form.cleaned_data['malzeme'], form.cleaned_data['miktar'],
+                                               form.cleaned_data['birim'])
+                messages.success(request, 'Ürün listeye eklendi.')
+                return redirect('alisveris_sayfasi')
+            except ValueError as hata:
+                messages.error(request, str(hata))
+    else:
+        form = AlisverisEkleForm(initial={'birim': 'adet'})
+
+    satirlar = []
+    alinan_sayisi = 0
+    for kalem in alisveris_listesi.kalemler():
+        if kalem.alindi:
+            alinan_sayisi = alinan_sayisi + 1
+        satirlar.append({
+            'kalem': kalem,
+            'ad': ad_gorunumu(kalem.malzeme.ad),
+            'emoji': emoji.malzeme_emojisi(kalem.malzeme.ad),
+            'miktar': birimler.miktar_yazisi(kalem.miktar, kalem.birim),
+        })
+    return render(request, 'dolap/alisveris_listesi.html', {
+        'form': form, 'satirlar': satirlar, 'alinan_sayisi': alinan_sayisi,
+    })
+
+
+def alisveris_isaretle(request, pk):
+    """POST: ürünün "alındı" işaretini değiştirir (işaretliyse kaldırır, değilse koyar)."""
+    if request.method == 'POST':
+        kalem = get_object_or_404(AlisverisKalemi, pk=pk)
+        alisveris_listesi.isaretle(kalem)
+    return redirect('alisveris_sayfasi')
+
+
+def alisveris_sil(request, pk):
+    """POST: ürünü listeden siler."""
+    if request.method == 'POST':
+        kalem = get_object_or_404(AlisverisKalemi, pk=pk)
+        alisveris_listesi.sil(kalem)
+        messages.success(request, f'{ad_gorunumu(kalem.malzeme.ad)} listeden silindi.')
+    return redirect('alisveris_sayfasi')
+
+
+def alinanlari_dolaba_ekle(request):
+    """POST: işaretli ürünleri stoğa ekler ve listeden siler. Hata olursa hiçbiri eklenmez."""
+    if request.method != 'POST':
+        return redirect('alisveris_sayfasi')
+    try:
+        sayi = alisveris_listesi.alinanlari_dolaba_ekle()
+    except ValueError as hata:
+        messages.error(request, 'Dolaba eklenemedi, hiçbir şey değişmedi. ' + str(hata))
+        return redirect('alisveris_sayfasi')
+    messages.success(request, f'{sayi} ürün dolabına eklendi ve listeden silindi.')
+    return redirect('stok_sayfasi')
+
+
+def eksikleri_listeye_ekle(request, pk):
+    """POST: tarifin eksik malzemelerini seçilen kişi sayısına göre alışveriş listesine ekler."""
+    tarif = get_object_or_404(Tarif, pk=pk)
+    if request.method != 'POST':
+        return redirect('tarif_detay', pk=pk)
+
+    kisi = porsiyon.kisi_sayisi_oku(request.POST.get('kisi'), tarif.porsiyon)
+    try:
+        sayi = alisveris_listesi.eksikleri_listeye_ekle(tarif, kisi)
+    except ValueError as hata:
+        messages.error(request, 'Listeye eklenemedi, liste değişmedi. ' + str(hata))
+        return redirect(reverse('tarif_detay', args=[pk]) + f'?kisi={kisi}')
+
+    if sayi == 0:
+        messages.warning(request, 'Eksik malzeme yok, listeye eklenecek bir şey yok.')
+        return redirect(reverse('tarif_detay', args=[pk]) + f'?kisi={kisi}')
+    messages.success(request, f'{sayi} eksik malzeme alışveriş listene eklendi.')
+    return redirect('alisveris_sayfasi')
+
+
+def akilli_oneriyi_listeye_ekle(request):
+    """POST: ana sayfadaki akıllı alışveriş önerisinin malzemelerini listeye ekler (öneri yeniden hesaplanır)."""
+    if request.method != 'POST':
+        return redirect('ana_sayfa')
+
+    oneri = alisveris.ana_sayfa_alisverisi()
+    if len(oneri['alinacaklar']) == 0:
+        messages.warning(request, 'Şu an listeye eklenecek bir öneri yok.')
+        return redirect('ana_sayfa')
+    try:
+        sayi = alisveris_listesi.coklu_listeye_ekle(oneri['alinacaklar'])
+    except ValueError as hata:
+        messages.error(request, 'Listeye eklenemedi, liste değişmedi. ' + str(hata))
+        return redirect('ana_sayfa')
+    messages.success(request, f'{sayi} ürün alışveriş listene eklendi.')
+    return redirect('alisveris_sayfasi')

@@ -11,7 +11,7 @@
 <!-- Fotoğrafın yazarı ve lisansı (özgür lisanslar kaynak belirtilmesini ister) -->
 <p class="fotograf-kaynagi">
     Fotoğraf: {{ tarif.fotograf_yazar|default:"bilinmiyor" }}, {{ tarif.fotograf_lisans|default:"lisans bilinmiyor" }}
-    ({% if tarif.fotograf_kaynak %}<a href="{{ tarif.fotograf_kaynak }}" target="_blank" rel="noopener">Vikipedi</a>{% else %}Vikipedi{% endif %})
+    {% if tarif.fotograf_kaynak %}(<a href="{{ tarif.fotograf_kaynak }}" target="_blank" rel="noopener">Vikipedi</a>){% endif %}
 </p>
 {% endif %}
 {% else %}
@@ -34,6 +34,17 @@
 {% endif %}
 
 <h2>Malzemeler</h2>
+<!-- Kişi seçimi: her düğme aynı sayfayı ?kisi=... ile açar, miktarlar yeniden hesaplanır -->
+<div class="kisi-secimi">
+    <span>Kaç kişilik?</span>
+    {% for secenek in kisi_secenekleri %}
+    <a class="dugme kucuk {% if secenek != kisi %}gri{% endif %}" href="?kisi={{ secenek }}"
+       {% if secenek == kisi %}aria-current="true"{% endif %}>{{ secenek }}</a>
+    {% endfor %}
+</div>
+<p class="tahmini-kalori">{{ kisi }} kişilik tahmini kalori: <strong>{{ tahmini_kalori }} kcal</strong>
+    {% if kisi != tarif.porsiyon %}<span class="soluk">(tarif aslında {{ tarif.porsiyon }} kişilik)</span>{% endif %}
+</p>
 <table class="duyarli">
     <tr class="baslik-satiri">
         <th>Malzeme</th>
@@ -62,7 +73,15 @@
 
 <form method="post" action="{% url 'yemegi_yaptim' tarif.pk %}" class="satir-ici">
     {% csrf_token %}
-    <button type="submit" class="dugme">Yemeği yaptım</button>
+    <input type="hidden" name="kisi" value="{{ kisi }}">
+    <button type="submit" class="dugme">Yemeği yaptım ({{ kisi }} kişilik)</button>
 </form>
+{% if not yapilabilir and not hata %}
+<form method="post" action="{% url 'eksikleri_listeye_ekle' tarif.pk %}" class="satir-ici">
+    {% csrf_token %}
+    <input type="hidden" name="kisi" value="{{ kisi }}">
+    <button type="submit" class="dugme hardal">🛒 Eksikleri listeye ekle ({{ kisi }} kişilik)</button>
+</form>
+{% endif %}
 <a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a>
 {% endblock %}

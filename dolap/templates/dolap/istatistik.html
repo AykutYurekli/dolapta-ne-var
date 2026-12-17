@@ -27,7 +27,11 @@
 
 <!-- Grafikler sunucuda çizilip sayfaya gömülür (moduller/grafikler.py) -->
 <section class="grafikler">
-    <img class="grafik genis" src="{{ grafikler.kalori }}" alt="Son 14 günün günlük kalorisi (çizgi grafik)">
+    <!-- Çizgi grafiğin iki boyu var: dar ekranda (telefon) dar olanı gösterilir ki yazılar küçülmesin -->
+    <picture class="genis">
+        <source media="(max-width: 700px)" srcset="{{ grafikler.kalori_dar }}">
+        <img class="grafik" src="{{ grafikler.kalori }}" alt="Son 14 günün günlük kalorisi (çizgi grafik)">
+    </picture>
     <img class="grafik" src="{{ grafikler.tarif }}" alt="En çok yapılan 5 tarif (yatay çubuk grafik)">
     <img class="grafik" src="{{ grafikler.malzeme }}" alt="En çok tüketilen 5 malzeme (çubuk grafik)">
 </section>

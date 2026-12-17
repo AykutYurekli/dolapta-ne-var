@@ -5,7 +5,7 @@
 from django.db import transaction
 
 from ..models import BIRIM_SECENEKLERI, Malzeme, StokKalemi, ad_duzenle
-from . import birimler, gecmis, malzeme_listesi, tarif_eslestirme
+from . import birimler, gecmis, malzeme_listesi, porsiyon, tarif_eslestirme
 
 # Geçerli birim adları: BIRIM_SECENEKLERI içindeki her çiftin ilk elemanı ('adet', 'gram')
 GECERLI_BIRIMLER = []
@@ -96,25 +96,27 @@ def stok_sil(kalem):
     kalem.delete()
 
 
-def tariften_dus(tarif):
-    """Tarifin malzemelerini stoktan düşer. Döndürür: (basarili_mi, eksikler).
+def tariften_dus(tarif, kisi=None):
+    """Tarifin malzemelerini kişi sayısına göre stoktan düşer. Döndürür: (basarili_mi, eksikler).
+
+    kisi verilmezse tarifin kendi porsiyonu kullanılır.
 
     1. Önce eksik var mı diye bakılır. Eksik varsa HİÇBİR şey değişmez: (False, eksikler).
     2. Eksik yoksa hepsi tek bir transaction içinde düşülür: (True, []).
        Bir hata olursa transaction tüm değişiklikleri geri alır.
     Gramajı bilinmeyen malzeme varsa ValueError fırlatır (stok yine değişmez).
     """
-    eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok_sozlugu())
+    eksikler = tarif_eslestirme.eksikleri_bul(tarif, stok_sozlugu(), kisi)
     if len(eksikler) > 0:
         return (False, eksikler)
 
     with transaction.atomic():
-        for tarif_malzemesi in tarif.malzemeler.select_related('malzeme'):
-            malzeme = tarif_malzemesi.malzeme
+        for satir in porsiyon.olcekli_malzemeler(tarif, kisi):
+            malzeme = satir['malzeme']
             kalem = StokKalemi.objects.get(malzeme=malzeme)
 
             # Tarifteki miktarı stoğun birimine çevir (örn. 2 adet yumurta -> 100 gram)
-            dusulecek = birimler.birime_cevir(malzeme, tarif_malzemesi.miktar, tarif_malzemesi.birim, kalem.birim)
+            dusulecek = birimler.birime_cevir(malzeme, satir['miktar'], satir['birim'], kalem.birim)
             kalan = round(kalem.miktar - dusulecek, 6)   # 0.30000000004 gibi kalıntıları temizle
 
             if kalan <= tarif_eslestirme.PAY:
@@ -124,7 +126,7 @@ def tariften_dus(tarif):
                 kalem.save()
 
         # Aynı transaction içinde: stok düştüyse geçmiş kaydı da mutlaka oluşur (ya ikisi ya hiçbiri)
-        gecmis.gecmise_kaydet(tarif)
+        gecmis.gecmise_kaydet(tarif, kisi)
     return (True, [])
 
 

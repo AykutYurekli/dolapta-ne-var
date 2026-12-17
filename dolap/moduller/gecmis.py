@@ -5,14 +5,15 @@ from django.utils import timezone
 from ..models import YemekGecmisi
 from . import kalori
 
-# gecmis.json içindeki örnek kayıtların numaraları bu sayıdan başlar; gerçek kayıtlarla karışmaz
+# gecmis.json içindeki 25 örnek kaydın numaraları: 1001-1025. Aralık tam bu kadar olmalı: örnekler
+# yüklendikten sonra "Yemeği yaptım" ile oluşan gerçek kayıt 1026 numarasını alır ve örnek sanılmamalı.
 DEMO_ILK_NUMARA = 1001
-DEMO_SON_NUMARA = 1999
+DEMO_SON_NUMARA = 1025
 
 
-def gecmise_kaydet(tarif):
-    """Yapılan yemeği şu anki tarih ve toplam tahmini kalorisiyle kaydeder."""
-    return YemekGecmisi.objects.create(tarif=tarif, toplam_kalori=kalori.tarif_kalorisi(tarif))
+def gecmise_kaydet(tarif, kisi=None):
+    """Yapılan yemeği şu anki tarih ve (kişi sayısına göre) toplam tahmini kalorisiyle kaydeder."""
+    return YemekGecmisi.objects.create(tarif=tarif, toplam_kalori=kalori.tarif_kalorisi(tarif, kisi))
 
 
 def demo_tarihlerini_bugune_tasi():

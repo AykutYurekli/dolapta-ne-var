@@ -2,7 +2,7 @@
 # Tarif sayfasında malzemeleri aynı ekranda satır satır girmek için "inline" kullanılır.
 from django.contrib import admin
 
-from .models import Malzeme, StokKalemi, Tarif, TarifMalzemesi, YemekGecmisi
+from .models import AlisverisKalemi, Malzeme, StokKalemi, Tarif, TarifMalzemesi, YemekGecmisi
 
 
 class TarifMalzemesiSatiri(admin.TabularInline):
@@ -20,3 +20,4 @@ admin.site.register(Malzeme)
 admin.site.register(StokKalemi)
 admin.site.register(Tarif, TarifYonetimi)
 admin.site.register(YemekGecmisi)
+admin.site.register(AlisverisKalemi)

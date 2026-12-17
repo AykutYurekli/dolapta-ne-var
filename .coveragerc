@@ -1,0 +1,17 @@
+# coverage ayarları: python -m coverage run manage.py test
+# Ölçülen kod: dolap uygulaması ve mutfak proje ayarları. Testlerin kendisi ve migration'lar ölçülmez.
+[run]
+source =
+    dolap
+    mutfak
+omit =
+    dolap/tests.py
+    dolap/migrations/*
+
+[report]
+show_missing = True
+skip_covered = False
+
+[html]
+directory = htmlcov
+title = Dolapta Ne Var? - test kapsamı

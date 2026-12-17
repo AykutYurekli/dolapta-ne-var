@@ -10,7 +10,7 @@
     <a class="dugme buyuk beyaz" href="{% url 'fotograftan_ekle' %}">📷 Fotoğrafla Ekle</a>
 </section>
 
-<!-- 4 özet kartı: tıklanınca ilgili sayfaya gider -->
+<!-- 5 özet kartı: tıklanınca ilgili sayfaya gider -->
 <section class="ozet-kartlari">
     <a class="ozet-karti" href="{% url 'stok_sayfasi' %}">
         <span class="ozet-emoji">🧺</span>
@@ -31,6 +31,11 @@
         <span class="ozet-emoji">🛒</span>
         <span class="ozet-sayi">{{ ozet.az_eksikli_sayisi }}</span>
         <span class="ozet-yazi">tarifin 1-2 malzemesi eksik</span>
+    </a>
+    <a class="ozet-karti liste" href="{% url 'alisveris_sayfasi' %}">
+        <span class="ozet-emoji">📝</span>
+        <span class="ozet-sayi">{{ ozet.listedeki_sayisi }}</span>
+        <span class="ozet-yazi">ürün alışveriş listende</span>
     </a>
 </section>
 
@@ -62,6 +67,10 @@
         </li>
         {% endfor %}
     </ul>
+    <form method="post" action="{% url 'akilli_oneriyi_listeye_ekle' %}">
+        {% csrf_token %}
+        <button type="submit" class="dugme">🛒 Listeye ekle</button>
+    </form>
     {% elif alisveris.durum == 'acilmiyor' %}
     <p>3 malzeme alsan bile tamamlanan bir tarif yok. Eksikleri görmek için
         <a href="{% url 'tarifler_sayfasi' %}#alisveris">Tarifler</a> sayfasına bak.</p>

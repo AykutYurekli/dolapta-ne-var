@@ -254,6 +254,9 @@ def _dosya_sayfasi_adi(adres):
     return urllib.parse.unquote(son_parca).replace('File:', '')
 
 
+ELLE_EKLENDI_NOTU = 'elle eklendi (Vikipedi/Pexels)'   # kendi eklediğimiz fotoğrafların kaynak notu
+
+
 def kaynak_tablosu(tarifler, tarih):
     """docs/fotograf_kaynaklari.md içeriğini veritabanındaki tariflerden üretir (fotoğrafı olsun olmasın hepsi)."""
     satirlar = [
@@ -276,9 +279,14 @@ def kaynak_tablosu(tarifler, tarih):
             satirlar.append(f'| {_hucre(tarif.ad)} | — | Fotoğraf yok (emoji gösterilir) | — | — |')
             continue
         dosya = tarif.fotograf.rsplit('/', 1)[-1]
+        if tarif.fotograf_kaynak == '':
+            # Elle eklenen fotoğrafın Vikipedi dosya sayfası yok: bağlantı yerine not yazılır
+            kaynak_hucresi = ELLE_EKLENDI_NOTU
+        else:
+            kaynak_hucresi = f'[{_hucre(_dosya_sayfasi_adi(tarif.fotograf_kaynak))}]({tarif.fotograf_kaynak})'
         satirlar.append(
             f'| {_hucre(tarif.ad)} | `{dosya}` '
-            f'| [{_hucre(_dosya_sayfasi_adi(tarif.fotograf_kaynak))}]({tarif.fotograf_kaynak}) '
+            f'| {_hucre(kaynak_hucresi)} '
             f'| {_hucre(tarif.fotograf_yazar)} | {_hucre(tarif.fotograf_lisans)} |'
         )
     return '\n'.join(satirlar) + '\n'

@@ -1,10 +1,11 @@
 # Tarif - stok karşılaştırması: hangi tarif yapılabilir, hangisi için ne eksik?
 # Önemli fonksiyonlar: eksikleri_bul, tarifleri_sirala, oneri_cumlesi, yeterli_mi.
+# Kişi sayısı verilirse miktarlar porsiyon.py ile ölçeklenir; verilmezse tarifin kendi porsiyonu.
 # Karşılaştırma gram üzerinden yapılır (birimler.gram_cinsinden), eksik tarifteki birimle gösterilir.
 # Bir malzemenin 1 adet gramı bilinmiyorsa eksikleri_bul ValueError fırlatır; tarifleri_sirala bunu yakalar.
 import math
 
-from . import birimler
+from . import birimler, porsiyon
 
 # Ondalıklı sayılarda küçük yuvarlama hatalarını yok saymak için pay
 PAY = 0.0001
@@ -29,30 +30,31 @@ def yeterli_mi(malzeme, miktar, birim, stok_sozlugu):
     return _stoktaki_gram(malzeme, stok_sozlugu) + PAY >= gereken_gram
 
 
-def eksikleri_bul(tarif, stok_sozlugu):
+def eksikleri_bul(tarif, stok_sozlugu, kisi=None):
     """Tarifin stokta yetmeyen malzemelerini liste olarak döndürür. Liste boşsa tarif yapılabilir.
 
     stok_sozlugu: {malzeme adı: StokKalemi}
+    kisi: kaç kişi için bakılacak (verilmezse tarifin kendi porsiyonu).
     Her eksik bir sözlüktür: ad, gereken, stokta, eksik, birim (hepsi tarifteki birimle).
     Adetli bir malzemenin gramı bilinmiyorsa ValueError fırlatır.
     """
     eksikler = []
-    for tarif_malzemesi in tarif.malzemeler.all():
-        malzeme = tarif_malzemesi.malzeme
-        gereken_gram = birimler.gram_cinsinden(malzeme, tarif_malzemesi.miktar, tarif_malzemesi.birim)
+    for satir in porsiyon.olcekli_malzemeler(tarif, kisi):
+        malzeme = satir['malzeme']
+        gereken_gram = birimler.gram_cinsinden(malzeme, satir['miktar'], satir['birim'])
         stoktaki_gram = _stoktaki_gram(malzeme, stok_sozlugu)
 
         if stoktaki_gram + PAY >= gereken_gram:
             continue   # yeterli
 
-        birim = tarif_malzemesi.birim
+        birim = satir['birim']
         eksik = _gramdan_tarif_birimine(malzeme, gereken_gram - stoktaki_gram, birim)
         if birim == 'adet':
             eksik = math.ceil(eksik - PAY)   # 1.2 adet eksikse 2 adet alınmalı
 
         eksikler.append({
             'ad': malzeme.ad,
-            'gereken': tarif_malzemesi.miktar,
+            'gereken': satir['miktar'],
             'stokta': _gramdan_tarif_birimine(malzeme, stoktaki_gram, birim),
             'eksik': eksik,
             'birim': birim,

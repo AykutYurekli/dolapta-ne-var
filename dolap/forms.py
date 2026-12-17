@@ -1,8 +1,8 @@
 # Formlar: stoğa elle ekleme, düzenleme, fotoğraf yükleme, fotoğraftan gelen tahminleri onaylama
-# ve tarif arama (arama kutusu + kategori).
+# tarif arama (arama kutusu + kategori) ve alışveriş listesine ürün ekleme.
 from django import forms
 
-from .models import BIRIM_SECENEKLERI, KATEGORI_SECENEKLERI
+from .models import BIRIM_SECENEKLERI, KATEGORI_SECENEKLERI, Malzeme, ad_gorunumu
 from .moduller import malzeme_listesi
 
 # Malzeme adı kutusu: yazdıkça listeden öneri çıkar (şablondaki datalist)
@@ -92,3 +92,17 @@ class StokDuzenleForm(forms.Form):
     def clean_ad(self):
         """Adı Malzeme kaydına çevirir; listede yoksa hata."""
         return listedeki_malzeme(self.cleaned_data['ad'])
+
+
+class MalzemeSecici(forms.ModelChoiceField):
+    """Açılır listede malzemeleri büyük harfle başlayan adıyla gösterir (domates -> Domates)."""
+
+    def label_from_instance(self, malzeme):
+        return ad_gorunumu(malzeme.ad)
+
+
+class AlisverisEkleForm(forms.Form):
+    """Alışveriş listesine ekleme: malzeme listesinden seç, miktar ve birim gir."""
+    malzeme = MalzemeSecici(label='Malzeme', queryset=Malzeme.objects.order_by('ad'), empty_label='Malzeme seç...')
+    miktar = forms.FloatField(label='Miktar', min_value=0.01)
+    birim = forms.ChoiceField(label='Birim', choices=BIRIM_SECENEKLERI)

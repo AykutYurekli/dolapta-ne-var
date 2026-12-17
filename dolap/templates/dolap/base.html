@@ -20,6 +20,7 @@
             <a href="{% url 'stok_sayfasi' %}" {% if 'stok' in sayfa %}class="aktif"{% endif %}>Dolabım</a>
             <a href="{% url 'tarifler_sayfasi' %}" {% if 'tarif' in sayfa or sayfa == 'yemegi_yaptim' %}class="aktif"{% endif %}>Tarifler</a>
             <a href="{% url 'fotograftan_ekle' %}" {% if 'fotograf' in sayfa %}class="aktif"{% endif %}>📷 Fotoğrafla Ekle</a>
+            <a href="{% url 'alisveris_sayfasi' %}" {% if 'alisveris' in sayfa %}class="aktif"{% endif %}>🛒 Alışveriş listem</a>
             <a href="{% url 'istatistik_sayfasi' %}" {% if sayfa == 'istatistik_sayfasi' %}class="aktif"{% endif %}>📊 İstatistik</a>
         </div>
     </nav>

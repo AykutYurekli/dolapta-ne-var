@@ -1,7 +1,7 @@
 # Kalori hesabı: miktarı grama çevirip 100 g kalorisiyle çarpar.
 # Önemli fonksiyonlar: tahmini_kalori (tek kalem), toplam_kalori (liste), tarif_kalorisi (bir yemek).
 # Kalori verisi yoksa None döner; ekranda "veri yok" yazılır.
-from . import birimler
+from . import birimler, porsiyon
 
 
 def tahmini_kalori(malzeme, miktar, birim):
@@ -25,11 +25,14 @@ def toplam_kalori(kalemler):
     return toplam
 
 
-def tarif_kalorisi(tarif):
-    """Tarifin bütün malzemelerinin tahmini kcal toplamı. Verisi olmayan malzeme toplama girmez."""
+def tarif_kalorisi(tarif, kisi=None):
+    """Tarifin bütün malzemelerinin tahmini kcal toplamı (kisi verilirse o kadar kişilik).
+
+    Verisi olmayan malzeme toplama girmez.
+    """
     toplam = 0
-    for tarif_malzemesi in tarif.malzemeler.select_related('malzeme'):
-        kcal = tahmini_kalori(tarif_malzemesi.malzeme, tarif_malzemesi.miktar, tarif_malzemesi.birim)
+    for satir in porsiyon.olcekli_malzemeler(tarif, kisi):
+        kcal = tahmini_kalori(satir['malzeme'], satir['miktar'], satir['birim'])
         if kcal is not None:
             toplam = toplam + kcal
     return toplam

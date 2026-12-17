@@ -93,6 +93,7 @@
     "fields": {
       "ad": "Menemen",
       "kategori": "kahvalti",
+      "porsiyon": 2,
       "aciklama": "Domatesli, biberli klasik yumurta yemeği.",
       "yapilis": "1. Soğanı ve biberi doğra, zeytinyağında 3-4 dakika kavur.\n2. Doğranmış domatesleri ekle, suyunu çekene kadar pişir.\n3. Yumurtaları kır, hafifçe karıştırıp 2-3 dakika pişir.\n4. Sıcak servis et.",
       "fotograf": "dolap/tarifler/menemen.jpg",
@@ -167,6 +168,7 @@
     "fields": {
       "ad": "Omlet",
       "kategori": "kahvalti",
+      "porsiyon": 1,
       "aciklama": "Peynirli, tereyağında pişen hızlı kahvaltılık.",
       "yapilis": "1. Yumurtaları bir kapta çırp.\n2. Tereyağını tavada erit, yumurtaları dök.\n3. Peyniri üzerine ufala, kenarları pişince ikiye katla.\n4. 1 dakika daha pişirip servis et.",
       "fotograf": "dolap/tarifler/omlet.jpg",
@@ -217,6 +219,7 @@
     "fields": {
       "ad": "Çoban Salata",
       "kategori": "salata",
+      "porsiyon": 2,
       "aciklama": "Taze sebzelerle ferah bir salata.",
       "yapilis": "1. Domates, salatalık, soğan ve biberi küçük küpler halinde doğra.\n2. Hepsini bir kapta karıştır.\n3. Zeytinyağı ve tuz ekleyip servis et.",
       "fotograf": "dolap/tarifler/coban-salata.jpg",
@@ -291,6 +294,7 @@
     "fields": {
       "ad": "Peynirli Makarna",
       "kategori": "pilav_makarna",
+      "porsiyon": 2,
       "aciklama": "Tereyağlı, peynirli pratik makarna.",
       "yapilis": "1. Makarnayı tuzlu kaynar suda paketteki süre kadar haşla, süz.\n2. Tereyağını sıcak makarnaya ekleyip karıştır.\n3. Peyniri ufalayıp üzerine serp, sıcak servis et.",
       "fotograf": "dolap/tarifler/peynirli-makarna.jpg",
@@ -341,6 +345,7 @@
     "fields": {
       "ad": "Fırın Patates",
       "kategori": "ana_yemek",
+      "porsiyon": 2,
       "aciklama": "Zeytinyağlı, çıtır fırın patatesi.",
       "yapilis": "1. Fırını 200 °C'ye ısıt.\n2. Patatesleri kabuklu olarak dilimle.\n3. Zeytinyağı ve tuzla harmanla, tepsiye diz.\n4. 35-40 dakika kızarana kadar pişir.",
       "fotograf": "dolap/tarifler/firin-patates.jpg",
@@ -379,6 +384,7 @@
     "fields": {
       "ad": "Sade Pilav",
       "kategori": "pilav_makarna",
+      "porsiyon": 4,
       "aciklama": "Tane tane tereyağlı pirinç pilavı.",
       "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Tereyağını erit, pirinci 3-4 dakika kavur.\n3. 1,5 su bardağı sıcak su ve tuz ekle.\n4. Kısık ateşte suyunu çekene kadar pişir, 10 dakika demlendir.",
       "fotograf": "dolap/tarifler/sade-pilav.jpg",
@@ -417,6 +423,7 @@
     "fields": {
       "ad": "Sucuklu Yumurta",
       "kategori": "kahvalti",
+      "porsiyon": 2,
       "aciklama": "Tereyağında kızaran sucuğun üzerine kırılan yumurta.",
       "yapilis": "1. Sucuğu ince dilimle.\n2. Tereyağını tavada erit, sucukları iki yüzü kızarana kadar çevir.\n3. Yumurtaları üzerine kır, beyazı pişene kadar kapağı kapalı pişir.",
       "fotograf": "dolap/tarifler/sucuklu-yumurta.jpg",
@@ -467,11 +474,12 @@
     "fields": {
       "ad": "Çılbır",
       "kategori": "kahvalti",
+      "porsiyon": 2,
       "aciklama": "Sarımsaklı yoğurt üzerinde poşe yumurta, pul biberli tereyağıyla.",
       "yapilis": "1. Yoğurdu ezilmiş sarımsakla çırp, tabağa yay.\n2. Kaynayan sirkeli suda yumurtaları 3 dakika poşe et.\n3. Yumurtaları yoğurdun üzerine koy.\n4. Tereyağında pul biberi kızdır ve üzerine gezdir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/cilbir.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -541,6 +549,7 @@
     "fields": {
       "ad": "Sigara Böreği",
       "kategori": "kahvalti",
+      "porsiyon": 4,
       "aciklama": "Peynirli, maydanozlu, çıtır kızarmış yufka ruloları.",
       "yapilis": "1. Peyniri ezip ince kıyılmış maydanozla karıştır.\n2. Yufkaları üçgen dilimlere kes.\n3. Geniş kenara harçtan koy, kenarları içe katlayıp sigara gibi sar.\n4. Kızgın yağda iki yüzü altın rengi olana kadar kızart.",
       "fotograf": "dolap/tarifler/sigara-boregi.jpg",
@@ -603,6 +612,7 @@
     "fields": {
       "ad": "Mercimek Çorbası",
       "kategori": "corba",
+      "porsiyon": 4,
       "aciklama": "Kırmızı mercimekle yapılan klasik, kadifemsi çorba.",
       "yapilis": "1. Soğanı tereyağında kavur.\n2. Doğranmış havuç ve patatesi ekle, 2 dakika çevir.\n3. Yıkanmış mercimeği ve 1,5 litre sıcak suyu ekle, mercimek dağılana kadar pişir.\n4. Blenderdan geçir, limonla servis et.",
       "fotograf": "dolap/tarifler/mercimek-corbasi.jpg",
@@ -677,6 +687,7 @@
     "fields": {
       "ad": "Ezogelin Çorbası",
       "kategori": "corba",
+      "porsiyon": 4,
       "aciklama": "Mercimek, bulgur ve pirinçle yapılan naneli, salçalı çorba.",
       "yapilis": "1. Soğanı tereyağında kavur, salçayı ekle.\n2. Mercimek, bulgur ve pirinci ekleyip çevir.\n3. 1,5 litre sıcak su ekle, 30 dakika pişir.\n4. Kuru nane ve pul biber ekleyip 5 dakika daha kaynat.",
       "fotograf": "dolap/tarifler/ezogelin-corbasi.jpg",
@@ -787,11 +798,12 @@
     "fields": {
       "ad": "Yayla Çorbası",
       "kategori": "corba",
+      "porsiyon": 4,
       "aciklama": "Yoğurtlu, pirinçli, naneli tereyağlı çorba.",
       "yapilis": "1. Pirinci 1 litre suda yumuşayana kadar haşla.\n2. Yoğurt, yumurta ve unu çırp; sıcak çorbadan alıp ılıştır.\n3. Karışımı çorbaya ekle, sürekli karıştırarak kaynat.\n4. Tereyağında naneyi kızdırıp üzerine dök.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/yayla-corbasi.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -873,6 +885,7 @@
     "fields": {
       "ad": "Domates Çorbası",
       "kategori": "corba",
+      "porsiyon": 4,
       "aciklama": "Taze domatesle yapılan sütlü, kremamsı çorba.",
       "yapilis": "1. Unu tereyağında 2 dakika kavur.\n2. Rendelenmiş domatesleri ekle, 10 dakika pişir.\n3. 1 litre sıcak su ekle, 15 dakika kaynat.\n4. Sütü ekle, blenderdan geçirip bir taşım kaynat.",
       "fotograf": "dolap/tarifler/domates-corbasi.jpg",
@@ -935,6 +948,7 @@
     "fields": {
       "ad": "Karnıyarık",
       "kategori": "ana_yemek",
+      "porsiyon": 4,
       "aciklama": "Kızarmış patlıcanların içine kıymalı harç doldurulup fırınlanır.",
       "yapilis": "1. Patlıcanları alacalı soy, kızgın yağda kızart.\n2. Kıymayı soğanla kavur; doğranmış biber, domates, sarımsak ve salçayı ekle.\n3. Patlıcanları ortadan yar, harcı doldur.\n4. Üzerine domates ve biber dilimleri koy, 180 °C fırında 25 dakika pişir.",
       "fotograf": "dolap/tarifler/karniyarik.jpg",
@@ -1045,6 +1059,7 @@
     "fields": {
       "ad": "Kuru Fasulye",
       "kategori": "ana_yemek",
+      "porsiyon": 4,
       "aciklama": "Salçalı, tereyağlı klasik kuru fasulye yemeği.",
       "yapilis": "1. Fasulyeyi bir gece önceden ıslat, haşlayıp süz.\n2. Soğanı tereyağında kavur, salçayı ekle.\n3. Fasulyeyi ve üzerini geçecek kadar sıcak su ekle.\n4. Kısık ateşte 45 dakika pişir.",
       "fotograf": "dolap/tarifler/kuru-fasulye.jpg",
@@ -1107,11 +1122,12 @@
     "fields": {
       "ad": "İzmir Köfte",
       "kategori": "ana_yemek",
+      "porsiyon": 4,
       "aciklama": "Patates, biber ve domatesle fırında salçalı soslu köfte.",
       "yapilis": "1. Kıyma, ıslatılmış ekmek, yumurta ve rendelenmiş soğanı yoğur, köfte şekli ver.\n2. Köfteleri ve elma dilim patatesleri hafifçe kızart.\n3. Tepsiye köfte, patates, biber ve domatesleri diz.\n4. Salçayı sıcak suyla açıp üzerine dök, 200 °C fırında 30 dakika pişir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/izmir-kofte.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1229,11 +1245,12 @@
     "fields": {
       "ad": "Tavuk Sote",
       "kategori": "ana_yemek",
+      "porsiyon": 4,
       "aciklama": "Biberli, domatesli, tavada pişen pratik tavuk yemeği.",
       "yapilis": "1. Tavuğu kuşbaşı doğra, yağda suyunu çekene kadar sotele.\n2. Soğan ve sarımsağı ekle, 2 dakika çevir.\n3. Biber ve domatesleri ekle.\n4. Kapağı kapalı 15 dakika pişir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/tavuk-sote.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1315,11 +1332,12 @@
     "fields": {
       "ad": "Nohut Yemeği",
       "kategori": "ana_yemek",
+      "porsiyon": 4,
       "aciklama": "Tereyağlı, salçalı, ev usulü nohut.",
       "yapilis": "1. Nohutu bir gece önceden ıslat, haşla.\n2. Soğanı tereyağında kavur, salça ve rendelenmiş domatesi ekle.\n3. Nohutu ve üzerini geçecek kadar sıcak su ekle.\n4. Kısık ateşte 30 dakika pişir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/nohut-yemegi.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1389,11 +1407,12 @@
     "fields": {
       "ad": "Zeytinyağlı Taze Fasulye",
       "kategori": "zeytinyagli",
+      "porsiyon": 4,
       "aciklama": "Domatesli, soğanlı, soğuk servis edilen taze fasulye.",
       "yapilis": "1. Fasulyelerin uçlarını kes, ikiye böl.\n2. Soğanı zeytinyağında öldür, fasulyeyi ekle.\n3. Doğranmış domates, şeker ve yarım su bardağı su ekle.\n4. Kısık ateşte 40 dakika pişir, soğuk servis et.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/taze-fasulye.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1463,11 +1482,12 @@
     "fields": {
       "ad": "Zeytinyağlı Pırasa",
       "kategori": "zeytinyagli",
+      "porsiyon": 4,
       "aciklama": "Havuçlu, pirinçli, limonlu pırasa.",
       "yapilis": "1. Pırasaları verev doğra, havucu halka halka kes.\n2. Zeytinyağında havuç ve pırasayı 5 dakika çevir.\n3. Pirinç ve 1 su bardağı sıcak su ekle.\n4. Kısık ateşte 30 dakika pişir, limon sıkıp soğuk servis et.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/pirasa.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1537,11 +1557,12 @@
     "fields": {
       "ad": "İmam Bayıldı",
       "kategori": "zeytinyagli",
+      "porsiyon": 4,
       "aciklama": "Soğanlı, sarımsaklı, domatesli harçla doldurulmuş zeytinyağlı patlıcan.",
       "yapilis": "1. Patlıcanları alacalı soy, zeytinyağında hafifçe kızart.\n2. Soğan ve sarımsağı zeytinyağında öldür, domates, maydanoz ve şekeri ekle.\n3. Patlıcanları yar, harcı doldur.\n4. Az suyla kısık ateşte 30 dakika pişir, soğuk servis et.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/imam-bayildi.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1635,6 +1656,7 @@
     "fields": {
       "ad": "Yaprak Sarma",
       "kategori": "zeytinyagli",
+      "porsiyon": 6,
       "aciklama": "Pirinçli, naneli, limonlu zeytinyağlı asma yaprağı sarması.",
       "yapilis": "1. Soğanı zeytinyağında kavur, pirinç ve naneyi ekleyip iç harcı hazırla.\n2. Yaprakları haşla, her yaprağa bir kaşık harç koyup sıkıca sar.\n3. Sarmaları tencereye diz, limon dilimleri ve 2 su bardağı su ekle.\n4. Üzerine tabak kapatıp kısık ateşte 45 dakika pişir.",
       "fotograf": "dolap/tarifler/yaprak-sarma.jpg",
@@ -1721,6 +1743,7 @@
     "fields": {
       "ad": "Bulgur Pilavı",
       "kategori": "pilav_makarna",
+      "porsiyon": 4,
       "aciklama": "Biberli, domatesli, salçalı bulgur pilavı.",
       "yapilis": "1. Soğan ve biberi tereyağında kavur.\n2. Salça ve rendelenmiş domatesi ekle.\n3. Bulguru ekleyip çevir, 2 su bardağı sıcak su ekle.\n4. Suyunu çekince ocaktan al, 10 dakika demlendir.",
       "fotograf": "dolap/tarifler/bulgur-pilavi.jpg",
@@ -1807,11 +1830,12 @@
     "fields": {
       "ad": "Şehriyeli Pilav",
       "kategori": "pilav_makarna",
+      "porsiyon": 4,
       "aciklama": "Tereyağında kavrulmuş şehriyeli pirinç pilavı.",
       "yapilis": "1. Pirinci ılık suda 20 dakika beklet, süz.\n2. Şehriyeyi tereyağında pembeleşene kadar kavur.\n3. Pirinci ekle, 2 dakika çevir, 1,5 su bardağı sıcak su ekle.\n4. Suyunu çekince 15 dakika demlendir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/sehriyeli-pilav.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1857,11 +1881,12 @@
     "fields": {
       "ad": "Fırın Makarna",
       "kategori": "pilav_makarna",
+      "porsiyon": 4,
       "aciklama": "Beşamel soslu, peynirli fırında makarna.",
       "yapilis": "1. Makarnayı haşlayıp süz.\n2. Tereyağında unu kavur, sütü ekleyerek beşamel yap; ılıyınca yumurtaları çırpıp ekle.\n3. Makarnayı sosla karıştırıp tepsiye yay.\n4. Üzerine peynir serp, 180 °C fırında 30 dakika pişir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/firin-makarna.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -1943,6 +1968,7 @@
     "fields": {
       "ad": "Kısır",
       "kategori": "salata",
+      "porsiyon": 4,
       "aciklama": "İnce bulgurla yapılan salçalı, yeşillikli, limonlu salata.",
       "yapilis": "1. Bulguru 1 su bardağı kaynar suyla ıslatıp 15 dakika beklet.\n2. Salça ve pul biberi ekleyip yoğur.\n3. İnce doğranmış taze soğan, maydanoz, domates ve salatalığı ekle.\n4. Limon suyu ve zeytinyağıyla karıştır.",
       "fotograf": "dolap/tarifler/kisir.jpg",
@@ -2065,6 +2091,7 @@
     "fields": {
       "ad": "Piyaz",
       "kategori": "salata",
+      "porsiyon": 4,
       "aciklama": "Haşlanmış kuru fasulyeyle soğanlı, yumurtalı salata.",
       "yapilis": "1. Haşlanmış fasulyeyi süzüp soğut.\n2. Soğanı piyazlık doğra, maydanozu kıy.\n3. Fasulye, soğan, maydanoz ve doğranmış domatesi karıştır.\n4. Limon ve zeytinyağı ekle, üzerine haşlanmış yumurta dilimleri koy.",
       "fotograf": "dolap/tarifler/piyaz.jpg",
@@ -2163,11 +2190,12 @@
     "fields": {
       "ad": "Patates Salatası",
       "kategori": "salata",
+      "porsiyon": 4,
       "aciklama": "Haşlanmış patatesle taze soğanlı, limonlu salata.",
       "yapilis": "1. Patatesleri kabuklu haşla, soyup küp doğra.\n2. Taze soğan ve maydanozu ince kıy.\n3. Hepsini karıştır.\n4. Limon suyu ve zeytinyağıyla tatlandır.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/patates-salatasi.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -2237,6 +2265,7 @@
     "fields": {
       "ad": "Sütlaç",
       "kategori": "tatli",
+      "porsiyon": 6,
       "aciklama": "Pirinçli, sütlü, soğuk servis edilen klasik tatlı.",
       "yapilis": "1. Pirinci 1 su bardağı suda yumuşayana kadar haşla.\n2. Sütü ekle, kaynayınca şekeri ekle.\n3. Pirinç ununu az sütle açıp ekle, kıvam alana kadar karıştır.\n4. Kaselere paylaştır, soğuyunca servis et.",
       "fotograf": "dolap/tarifler/sutlac.jpg",
@@ -2299,11 +2328,12 @@
     "fields": {
       "ad": "İrmik Helvası",
       "kategori": "tatli",
+      "porsiyon": 6,
       "aciklama": "Tereyağında kavrulmuş, sütlü şerbetli irmik helvası.",
       "yapilis": "1. İrmiği tereyağında kısık ateşte pembeleşene kadar kavur.\n2. Sütü ve şekeri ayrı bir tencerede ısıt.\n3. Sıcak sütü irmiğe dök, çekene kadar karıştır.\n4. Kapağı kapalı 10 dakika demlendir.",
-      "fotograf": "",
-      "fotograf_yazar": "",
-      "fotograf_lisans": "",
+      "fotograf": "dolap/tarifler/irmik-helvasi.jpg",
+      "fotograf_yazar": "Elle eklendi",
+      "fotograf_lisans": "Vikipedi/Pexels",
       "fotograf_kaynak": ""
     }
   },
@@ -2361,6 +2391,7 @@
     "fields": {
       "ad": "Kabak Tatlısı",
       "kategori": "tatli",
+      "porsiyon": 6,
       "aciklama": "Şekerle kendi suyunda pişen, cevizli bal kabağı tatlısı.",
       "yapilis": "1. Bal kabağını soyup dilimle, tencereye diz.\n2. Üzerine şekeri serp, bir gece beklet.\n3. Kendi suyunda kısık ateşte 40 dakika pişir.\n4. Soğuyunca dövülmüş cevizle servis et.",
       "fotograf": "dolap/tarifler/kabak-tatlisi.jpg",

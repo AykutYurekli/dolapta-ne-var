@@ -1,5 +1,6 @@
 # Veri modelleri: Malzeme (ne olduğu), StokKalemi (elimizde ne kadar var),
-# Tarif ve TarifMalzemesi (bir yemek için hangi malzemeden ne kadar gerekir), YemekGecmisi (yapılan yemekler).
+# Tarif ve TarifMalzemesi (bir yemek için hangi malzemeden ne kadar gerekir), YemekGecmisi (yapılan yemekler),
+# AlisverisKalemi (alışveriş listesindeki ürün).
 # ad_duzenle / ad_gorunumu: malzeme adını kaydederken küçük harfe, gösterirken baş harfi büyüğe çevirir.
 from django.db import models
 from django.utils import timezone
@@ -89,11 +90,13 @@ class TarifYoneticisi(models.Manager):
 
 
 class Tarif(models.Model):
-    """Bir yemek tarifi: adı, kategorisi, kısa açıklaması, yapılışı ve (varsa) fotoğrafı."""
+    """Bir yemek tarifi: adı, kategorisi, kısa açıklaması, yapılışı, kaç kişilik olduğu ve (varsa) fotoğrafı."""
     ad = models.CharField(max_length=100, unique=True)
     kategori = models.CharField(max_length=20, choices=KATEGORI_SECENEKLERI, default='ana_yemek')
     aciklama = models.CharField(max_length=200, blank=True)
     yapilis = models.TextField()
+    porsiyon = models.PositiveSmallIntegerField(default=2)   # malzeme miktarları kaç kişilik
+
     # static klasöründeki fotoğrafın yolu, örn. "dolap/tarifler/menemen.jpg". Boşsa emoji gösterilir.
     # python manage.py fotograf_indir komutu doldurur; yazar, lisans ve kaynak da onunla birlikte yazılır.
     fotograf = models.CharField(max_length=200, blank=True, default='')
@@ -116,6 +119,22 @@ class TarifMalzemesi(models.Model):
 
     def __str__(self):
         return f'{self.tarif.ad}: {self.miktar} {self.birim} {self.malzeme.ad}'
+
+
+class AlisverisKalemi(models.Model):
+    """Alışveriş listesindeki bir ürün. Malzeme başına tek satır vardır; alındı=True ise "sepete atıldı"."""
+    malzeme = models.OneToOneField(Malzeme, on_delete=models.CASCADE)
+    miktar = models.FloatField()
+    birim = models.CharField(max_length=10, choices=BIRIM_SECENEKLERI)
+    alindi = models.BooleanField(default=False)
+    eklenme_tarihi = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = 'alışveriş kalemi'
+        verbose_name_plural = 'alışveriş listesi'
+
+    def __str__(self):
+        return f'{self.malzeme.ad}: {self.miktar} {self.birim}'
 
 
 class YemekGecmisi(models.Model):
