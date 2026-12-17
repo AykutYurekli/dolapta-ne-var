@@ -15,7 +15,7 @@
 </p>
 {% endif %}
 {% else %}
-<h1>{{ tarif_emoji }} {{ tarif.ad }}</h1>
+<h1><span class="emoji">{{ tarif_emoji }}</span> {{ tarif.ad }}</h1>
 {% endif %}
 <p><span class="etiket">{{ tarif.get_kategori_display }}</span></p>
 <p>{{ tarif.aciklama }}</p>
@@ -53,15 +53,15 @@
     </tr>
     {% for satir in satirlar %}
     <tr>
-        <td data-etiket="Malzeme" class="satir-adi"><span class="emoji">{{ satir.emoji }}</span> {{ satir.ad }}</td>
+        <td data-etiket="Malzeme" class="satir-adi">{% include 'dolap/parcalar/malzeme_resmi.html' with gorsel=satir.gorsel %} {{ satir.ad }}</td>
         <td data-etiket="Gereken">{{ satir.miktar }}</td>
         <td data-etiket="Stokta">
             {% if hata %}
                 —
             {% elif satir.var %}
-                <span class="var">✓ var</span>
+                <span class="var">{% include 'dolap/parcalar/ikon.html' with ad='check' %} var</span>
             {% else %}
-                <span class="yok">✗ {{ satir.eksik }} eksik</span>
+                <span class="yok">{% include 'dolap/parcalar/ikon.html' with ad='x' %} {{ satir.eksik }} eksik</span>
             {% endif %}
         </td>
     </tr>
@@ -80,7 +80,7 @@
 <form method="post" action="{% url 'eksikleri_listeye_ekle' tarif.pk %}" class="satir-ici">
     {% csrf_token %}
     <input type="hidden" name="kisi" value="{{ kisi }}">
-    <button type="submit" class="dugme hardal">🛒 Eksikleri listeye ekle ({{ kisi }} kişilik)</button>
+    <button type="submit" class="dugme hardal">{% include 'dolap/parcalar/ikon.html' with ad='shopping-cart' %} Eksikleri listeye ekle ({{ kisi }} kişilik)</button>
 </form>
 {% endif %}
 <a class="dugme gri" href="{% url 'tarifler_sayfasi' %}">← Tariflere dön</a>

@@ -3,7 +3,7 @@
 {% block baslik %}Alışveriş listem · Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
-<h1>🛒 Alışveriş listem</h1>
+<h1>{% include 'dolap/parcalar/ikon.html' with ad='shopping-cart' %} Alışveriş listem</h1>
 
 {% if satirlar %}
 <p>Aldığın ürüne dokun, işaretlensin. Sonra "Alınanları dolaba ekle" ile stoğa geçir.</p>
@@ -14,14 +14,14 @@
         <form method="post" action="{% url 'alisveris_isaretle' satir.kalem.pk %}" class="isaret-formu">
             {% csrf_token %}
             <button type="submit" class="isaret-dugmesi" aria-pressed="{% if satir.kalem.alindi %}true{% else %}false{% endif %}">
-                <span class="kutu">{% if satir.kalem.alindi %}☑{% else %}☐{% endif %}</span>
-                <span class="urun-adi"><span class="emoji">{{ satir.emoji }}</span> {{ satir.ad }}</span>
+                <span class="kutu">{% if satir.kalem.alindi %}{% include 'dolap/parcalar/ikon.html' with ad='check' %}{% endif %}</span>
+                <span class="urun-adi">{% include 'dolap/parcalar/malzeme_resmi.html' with gorsel=satir.gorsel %} {{ satir.ad }}</span>
                 <span class="urun-miktari">{{ satir.miktar }}</span>
             </button>
         </form>
         <form method="post" action="{% url 'alisveris_sil' satir.kalem.pk %}">
             {% csrf_token %}
-            <button type="submit" class="sil-dugmesi" aria-label="{{ satir.ad }} ürününü listeden sil">✕</button>
+            <button type="submit" class="sil-dugmesi" aria-label="{{ satir.ad }} ürününü listeden sil">{% include 'dolap/parcalar/ikon.html' with ad='x' %}</button>
         </form>
     </li>
     {% endfor %}
@@ -30,7 +30,7 @@
 <form method="post" action="{% url 'alinanlari_dolaba_ekle' %}">
     {% csrf_token %}
     <button type="submit" class="dugme buyuk liste-dugmesi" {% if alinan_sayisi == 0 %}disabled{% endif %}>
-        📥 Alınanları dolaba ekle ({{ alinan_sayisi }})
+        Alınanları dolaba ekle ({{ alinan_sayisi }})
     </button>
 </form>
 {% else %}

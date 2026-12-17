@@ -219,9 +219,8 @@ def ayni_adli_tarif(ad):
 
 
 def _malzeme_yazisi(satir):
-    """'🍅 Domates: 2 adet' gibi kart satırı yazar."""
-    return (emoji.malzeme_emojisi(satir['ad']) + ' ' + ad_gorunumu(satir['ad']) + ': '
-            + birimler.miktar_yazisi(satir['miktar'], satir['birim']))
+    """'Domates: 2 adet' gibi kart satırı yazar."""
+    return ad_gorunumu(satir['ad']) + ': ' + birimler.miktar_yazisi(satir['miktar'], satir['birim'])
 
 
 def onerileri_hazirla(oneriler, stok_sozlugu):
@@ -271,7 +270,7 @@ def tarife_kaydet(oneri):
     for numara, adim in enumerate(oneri['yapilis'], start=1):
         adimlar.append(f'{numara}. {adim}')
 
-    aciklama = '✨ Yapay zekâ önerisi'
+    aciklama = 'Yapay zekâ önerisi'
     if oneri['sure_dakika'] > 0:
         aciklama = aciklama + f' · yaklaşık {oneri["sure_dakika"]} dakika'
 

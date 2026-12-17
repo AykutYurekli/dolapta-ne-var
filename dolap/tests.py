@@ -22,7 +22,7 @@ from django.utils import timezone
 
 from .models import (KATEGORI_SECENEKLERI, AlisverisKalemi, Malzeme, StokKalemi, Tarif, TarifMalzemesi, YemekGecmisi,
                      ad_gorunumu)
-from .moduller import (birimler, emoji, goruntu_isleme, kalori, ozet, stok, tanima_api, tarif_arama,
+from .moduller import (birimler, emoji, goruntu_isleme, gorsel, kalori, ozet, stok, tanima_api, tarif_arama,
                        tarif_eslestirme, vikipedi,
                        malzeme_listesi, qr, alisveris, alisveris_listesi, gecmis, grafikler, istatistik, tarif_onerisi, porsiyon)
 
@@ -315,8 +315,8 @@ class TarifSayfaTesti(TestCase):
         StokKalemi.objects.get(malzeme__ad='yumurta').delete()
         yanit = self.client.get(reverse('tarif_detay', args=[menemen.pk]))
         self.assertContains(yanit, 'Yumurta')      # ad_gorunumu ile büyük harf
-        self.assertContains(yanit, '✗ 2 adet eksik')
-        self.assertContains(yanit, '✓ var')
+        self.assertContains(yanit, '2 adet eksik')
+        self.assertContains(yanit, ' var</span>')
         self.assertContains(yanit, 'Yapılışı')
 
 
@@ -1000,7 +1000,8 @@ class AnaSayfaTesti(TestCase):
     def test_karsilama_ve_kartlar(self):
         yanit = self.client.get(reverse('ana_sayfa'))
         self.assertContains(yanit, 'Dolabındakini söyle, ne pişireceğini biz bulalım.')
-        self.assertContains(yanit, '📷 Fotoğrafla Ekle')
+        self.assertContains(yanit, 'Fotoğrafla Ekle</a>')
+        self.assertContains(yanit, 'karsilama.svg')   # emoji süsü yerine illüstrasyon
         self.assertContains(yanit, reverse('tarifler_sayfasi') + '#simdi')
         self.assertContains(yanit, reverse('tarifler_sayfasi') + '#alisveris')
         self.assertContains(yanit, 'Menemen')                         # demo stokla yapılabilir
@@ -1011,16 +1012,22 @@ class AnaSayfaTesti(TestCase):
         yanit = self.client.get(reverse('ana_sayfa'))
         self.assertContains(yanit, 'şu an tam yapılabilen bir tarif yok')
 
-    def test_stokta_emoji_gorunur(self):
+    def test_stokta_malzeme_resmi_ya_da_ikon_gorunur(self):
         yanit = self.client.get(reverse('stok_sayfasi'))
-        self.assertContains(yanit, '🍅')
+        self.assertNotContains(yanit, '🍅')
+        self.assertContains(yanit, 'class="malzeme-resmi')
+
+    def assertAktifMenu(self, yanit, yazi):
+        """Vurgulanan menü bağlantısının yazısının beklenen olduğunu denetler."""
+        self.assertRegex(yanit.content.decode(), r'(?s)class="aktif">(?:(?!</a>).)*' + yazi + '</a>')
 
     def test_aktif_menu(self):
         aktif = 'class="aktif">'
-        self.assertContains(self.client.get(reverse('ana_sayfa')), aktif + 'Ana sayfa</a>')
-        self.assertContains(self.client.get(reverse('stok_ekle')), aktif + 'Dolabım</a>')
-        self.assertContains(self.client.get(reverse('tarifler_sayfasi')), aktif + 'Tarifler</a>')
-        self.assertContains(self.client.get(reverse('fotograftan_ekle')), aktif + '📷 Fotoğrafla Ekle</a>')
+        # Bağlantının içinde ikon da var: "aktif" ile yazı arasında başka etiketler olabilir
+        self.assertAktifMenu(self.client.get(reverse('ana_sayfa')), 'Ana sayfa')
+        self.assertAktifMenu(self.client.get(reverse('stok_ekle')), 'Dolabım')
+        self.assertAktifMenu(self.client.get(reverse('tarifler_sayfasi')), 'Tarifler')
+        self.assertAktifMenu(self.client.get(reverse('fotograftan_ekle')), 'Fotoğrafla Ekle')
         # Her sayfada yalnızca bir menü bağlantısı vurgulanır
         self.assertContains(self.client.get(reverse('stok_sayfasi')), aktif, count=1)
 
@@ -1840,8 +1847,8 @@ class IstatistikSayfasiTesti(TestCase):
 
     def test_menude_link_ve_aktif(self):
         yanit = self.client.get(reverse('istatistik_sayfasi'))
-        self.assertContains(yanit, 'class="aktif">📊 İstatistik')
-        self.assertContains(self.client.get(reverse('ana_sayfa')), '📊 İstatistik')
+        self.assertRegex(yanit.content.decode(), r'(?s)class="aktif">(?:(?!</a>).)*İstatistik</a>')
+        self.assertContains(self.client.get(reverse('ana_sayfa')), 'İstatistik</a>')
 
 
 class GecmisFixtureTesti(TestCase):
@@ -2043,7 +2050,7 @@ class TarifOnerisiKartTesti(TestCase):
         oneri = dict(SAHTE_ONERI, kullanilan_malzemeler=[{'ad': 'domates', 'miktar': 2, 'birim': 'adet'},
                                                          {'ad': 'yumurta', 'miktar': 5, 'birim': 'adet'}])
         kart = self._kart(oneri)
-        self.assertEqual(kart['stokta'], ['🍅 Domates: 2 adet'])
+        self.assertEqual(kart['stokta'], ['Domates: 2 adet'])
         self.assertEqual(len(kart['eksik']), 2)
         self.assertIn('Yumurta: 5 adet', kart['eksik'][0])
         self.assertIn('Sucuk: 100 g', kart['eksik'][1])
@@ -2087,7 +2094,7 @@ class TarifOnerisiSayfaTesti(TestCase):
 
     def test_tarifler_sayfasinda_dugme_ve_bekleme_yazisi(self):
         yanit = self.client.get(reverse('tarifler_sayfasi'))
-        self.assertContains(yanit, '✨ Yapay zekâya sor')
+        self.assertContains(yanit, 'Yapay zekâya sor')
         self.assertContains(yanit, 'Tarifler düşünülüyor...')
         self.assertContains(yanit, f'action="{reverse("tarif_onerileri")}"')
 
@@ -2096,7 +2103,7 @@ class TarifOnerisiSayfaTesti(TestCase):
         sahte.assert_called_once()
         self.assertContains(yanit, 'Domatesli Yumurta')
         self.assertContains(yanit, 'Sucuklu Tost')
-        self.assertContains(yanit, '<li class="stokta">🍅 Domates: 2 adet</li>', html=True)
+        self.assertContains(yanit, '<li class="stokta">Domates: 2 adet</li>', html=True)
         self.assertContains(yanit, 'class="eksik"', count=3)   # açıklama + 2 karttaki sucuk
         self.assertContains(yanit, 'Tariflerime kaydet', count=2)
         self.assertContains(yanit, 'yaklaşık 15 dakika')
@@ -2562,7 +2569,7 @@ class AlisverisSayfaTesti(AlisverisListesiTestVerisi):
         yanit = self.client.get(reverse('alisveris_sayfasi'))
         self.assertEqual(yanit.status_code, 200)
         self.assertContains(yanit, 'Listen boş')
-        self.assertContains(yanit, '🛒 Alışveriş listem')
+        self.assertContains(yanit, 'Alışveriş listem</h1>')
         self.assertContains(yanit, 'href="/alisveris/" class="aktif"')   # menüde bulunulan sayfa vurgulanır
 
     def test_menu_her_sayfada_var(self):
@@ -2712,13 +2719,13 @@ class AnaSayfaListeTesti(AlisverisListesiTestVerisi):
 
     def test_oneri_varsa_listeye_ekle_dugmesi_gorunur(self):
         yanit = self.client.get(reverse('ana_sayfa'))
-        self.assertContains(yanit, '🛒 Listeye ekle')
+        self.assertContains(yanit, reverse('akilli_oneriyi_listeye_ekle'))
 
     def test_oneri_yoksa_dugme_yok(self):
         stok.stoga_ekle('yumurta', 10, 'adet')
         stok.stoga_ekle('un', 1000, 'gram')
         yanit = self.client.get(reverse('ana_sayfa'))
-        self.assertNotContains(yanit, '🛒 Listeye ekle')
+        self.assertNotContains(yanit, reverse('akilli_oneriyi_listeye_ekle'))
 
     def test_dugme_onerilen_malzemeleri_listeye_ekler(self):
         # Hiçbir şey yok: Omlet için 4 adet yumurta + 100 g un önerilir
@@ -2739,3 +2746,96 @@ class AnaSayfaListeTesti(AlisverisListesiTestVerisi):
         yanit = self.client.get(reverse('akilli_oneriyi_listeye_ekle'))
         self.assertRedirects(yanit, reverse('ana_sayfa'))
         self.assertEqual(AlisverisKalemi.objects.count(), 0)
+
+
+# ---------- Emojisiz arayüz: çizgi ikonlar ve malzeme görselleri ----------
+class GorselTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_gorsel_dosya_adi(self):
+        self.assertEqual(gorsel.gorsel_dosya_adi('Cut of meat'), 'cut-of-meat.png')
+        self.assertEqual(gorsel.fluent_adresi('Cut of meat'),
+                         'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Cut of meat/3D/cut_of_meat_3d.png')
+
+    def test_kategori_bulma(self):
+        self.assertEqual(gorsel.kategori_bul('domates'), 'sebze')
+        self.assertEqual(gorsel.kategori_bul('Beyaz Peynir'), 'sut')
+        self.assertEqual(gorsel.kategori_bul('tavuk but'), 'et')
+        self.assertEqual(gorsel.kategori_bul('yumurta'), 'yumurta')
+        self.assertEqual(gorsel.kategori_bul('bilinmeyen şey'), 'diger')
+
+    def test_eslesen_ve_kategori_gorseli(self):
+        self.assertEqual(gorsel.fluent_adi_bul('domates'), 'Tomato')
+        self.assertEqual(gorsel.fluent_adi_bul('Kaşar Peyniri'), 'Cheese wedge')
+        self.assertEqual(gorsel.fluent_adi_bul('pancar'), 'Leafy green')     # Fluent'te yok: kategori görseli
+        self.assertEqual(gorsel.fluent_adi_bul('un'), 'Sheaf of rice')
+        self.assertEqual(gorsel.fluent_adi_bul('su'), 'Droplet')
+        self.assertEqual(gorsel.fluent_adi_bul('bilinmeyen şey'), 'Jar')
+        self.assertEqual(gorsel.fluent_adi_bul('kırmızı soğan'), 'Onion')
+
+    def test_domuz_urunu_gorseli_yok(self):
+        for ad, (kategori, fluent_adi) in gorsel.MALZEMELER.items():
+            self.assertNotEqual(fluent_adi, 'Bacon', ad)
+        self.assertEqual(gorsel.fluent_adi_bul('sucuk'), 'Cut of meat')
+        self.assertEqual(gorsel.fluent_adi_bul('pastırma'), 'Cut of meat')
+
+    def test_yumurtanin_gorseli_yumurta(self):
+        self.assertEqual(gorsel.fluent_adi_bul('yumurta'), 'Egg')
+        self.assertEqual(gorsel.KATEGORI_IKONLARI['yumurta'], 'egg')   # yedek ikon şişe (süt) değil
+
+    def test_gorsel_dosyasi_varsa_yol_doner(self):
+        with tempfile.TemporaryDirectory() as gecici:
+            klasor = Path(gecici) / 'dolap' / 'static' / 'dolap' / 'malzemeler'
+            klasor.mkdir(parents=True)
+            (klasor / 'tomato.png').write_bytes(b'\x89PNG')
+            with self.settings(BASE_DIR=gecici):
+                self.assertEqual(gorsel.malzeme_gorseli('Domates')['yol'], 'dolap/malzemeler/tomato.png')
+                self.assertEqual(gorsel.malzeme_gorseli('elma')['yol'], '')
+                self.assertEqual(gorsel.malzeme_gorseli('elma')['ikon'], 'apple')
+
+    def test_her_malzemenin_gorseli_tanimli(self):
+        for malzeme in Malzeme.objects.all():
+            self.assertIn(malzeme.ad, gorsel.MALZEMELER, malzeme.ad)
+
+    def test_indirilen_dosyalar_tam_olarak_kullanilanlar(self):
+        klasor = Path(__file__).resolve().parent / 'static' / 'dolap' / 'malzemeler'
+        beklenen = {gorsel.gorsel_dosya_adi(ad) for ad in gorsel.kullanilan_gorseller()}
+        var = {dosya.name for dosya in klasor.iterdir() if dosya.name != 'LICENSE'}
+        self.assertEqual(var, beklenen)
+        self.assertTrue((klasor / 'LICENSE').exists())
+
+    def test_gorseller_128_piksel(self):
+        klasor = Path(__file__).resolve().parent / 'static' / 'dolap' / 'malzemeler'
+        for dosya in klasor.glob('*.png'):
+            resim = cv2.imread(str(dosya), cv2.IMREAD_UNCHANGED)
+            self.assertEqual(resim.shape[:2], (128, 128), dosya.name)
+
+    def test_ikon_dosyalari_ve_lisans_var(self):
+        klasor = Path(__file__).resolve().parent / 'static' / 'dolap' / 'ikonlar'
+        css = (Path(__file__).resolve().parent / 'static' / 'dolap' / 'style.css').read_text(encoding='utf-8')
+        for ad in set(gorsel.KATEGORI_IKONLARI.values()):
+            self.assertTrue((klasor / (ad + '.svg')).exists(), ad)
+            self.assertIn('.ikon-' + ad, css)
+        self.assertTrue((klasor / 'LICENSE').exists())
+
+
+class EmojisizArayuzTesti(TestCase):
+    fixtures = ['malzemeler', 'demo']
+
+    def test_sayfalarda_emoji_yok(self):
+        emojiler = ['🍅', '🛒', '📷', '📊', '🧺', '🔥', '✅', '📝', '📱', '✨', '🍳', '☑', '☐', '✕', '✓', '✗']
+        stok.stoga_ekle('domates', 2, 'adet')
+        stok.stoga_ekle('yumurta', 3, 'adet')
+        tarif = Tarif.objects.first()
+        adresler = [reverse('ana_sayfa'), reverse('stok_sayfasi'), reverse('tarifler_sayfasi'),
+                    reverse('tarif_detay', args=[tarif.pk]), reverse('alisveris_sayfasi'),
+                    reverse('istatistik_sayfasi'), reverse('fotograftan_ekle')]
+        for adres in adresler:
+            html = self.client.get(adres).content.decode()
+            for isaret in emojiler:
+                self.assertNotIn(isaret, html, f'{adres} içinde {isaret}')
+
+    def test_menude_ikonlar_var(self):
+        html = self.client.get(reverse('ana_sayfa')).content.decode()
+        for ad in ['house', 'refrigerator', 'chef-hat', 'camera', 'shopping-cart', 'chart-column']:
+            self.assertIn('ikon-' + ad, html)

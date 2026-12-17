@@ -4,36 +4,36 @@
 {% block icerik %}
 <!-- Karşılama alanı -->
 <section class="karsilama">
-    <div class="karsilama-emojiler" aria-hidden="true">🍅 🥚 🧅 🧀 🫑</div>
+    <img class="karsilama-resmi" src="{% static 'dolap/gorseller/karsilama.svg' %}" alt="">
     <h1>Dolapta Ne Var?</h1>
     <p>Dolabındakini söyle, ne pişireceğini biz bulalım.</p>
-    <a class="dugme buyuk beyaz" href="{% url 'fotograftan_ekle' %}">📷 Fotoğrafla Ekle</a>
+    <a class="dugme buyuk beyaz" href="{% url 'fotograftan_ekle' %}">{% include 'dolap/parcalar/ikon.html' with ad='camera' %} Fotoğrafla Ekle</a>
 </section>
 
 <!-- 5 özet kartı: tıklanınca ilgili sayfaya gider -->
 <section class="ozet-kartlari">
     <a class="ozet-karti" href="{% url 'stok_sayfasi' %}">
-        <span class="ozet-emoji">🧺</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='refrigerator' %}</span>
         <span class="ozet-sayi">{{ ozet.malzeme_sayisi }}</span>
         <span class="ozet-yazi">malzeme dolabında</span>
     </a>
     <a class="ozet-karti" href="{% url 'stok_sayfasi' %}">
-        <span class="ozet-emoji">🔥</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='flame' %}</span>
         <span class="ozet-sayi">{{ ozet.toplam_kcal }}</span>
         <span class="ozet-yazi">toplam tahmini kcal</span>
     </a>
     <a class="ozet-karti yesil" href="{% url 'tarifler_sayfasi' %}#simdi">
-        <span class="ozet-emoji">✅</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='circle-check' %}</span>
         <span class="ozet-sayi">{{ ozet.yapilabilen_sayisi }}</span>
         <span class="ozet-yazi">tarif şu an yapılabilir</span>
     </a>
     <a class="ozet-karti hardal" href="{% url 'tarifler_sayfasi' %}#alisveris">
-        <span class="ozet-emoji">🛒</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='shopping-cart' %}</span>
         <span class="ozet-sayi">{{ ozet.az_eksikli_sayisi }}</span>
         <span class="ozet-yazi">tarifin 1-2 malzemesi eksik</span>
     </a>
     <a class="ozet-karti liste" href="{% url 'alisveris_sayfasi' %}">
-        <span class="ozet-emoji">📝</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='clipboard-list' %}</span>
         <span class="ozet-sayi">{{ ozet.listedeki_sayisi }}</span>
         <span class="ozet-yazi">ürün alışveriş listende</span>
     </a>
@@ -41,13 +41,13 @@
 
 <!-- Akıllı alışveriş: en çok yeni tarif açan en fazla 3 malzeme (moduller/alisveris.py) -->
 <section class="alisveris-bolumu">
-    <h2>🛒 Akıllı alışveriş</h2>
+    <h2>{% include 'dolap/parcalar/ikon.html' with ad='shopping-cart' %} Akıllı alışveriş</h2>
     {% if alisveris.durum == 'oneri' %}
     <p class="alisveris-cumlesi">Şunları alırsan <strong>{{ alisveris.acilan_tarifler|length }} yeni tarif</strong> yapabilirsin:</p>
     <ul class="cipler">
         {% for alinacak in alisveris.alinacaklar %}
         <li class="cip">
-            <span class="cip-emoji">{{ alinacak.emoji }}</span>
+            {% include 'dolap/parcalar/malzeme_resmi.html' with gorsel=alinacak.gorsel %}
             <span>{{ alinacak.gorunen_ad }}</span>
             <span class="cip-miktar">{{ alinacak.miktar_yazisi }}</span>
         </li>
@@ -69,13 +69,13 @@
     </ul>
     <form method="post" action="{% url 'akilli_oneriyi_listeye_ekle' %}">
         {% csrf_token %}
-        <button type="submit" class="dugme">🛒 Listeye ekle</button>
+        <button type="submit" class="dugme">{% include 'dolap/parcalar/ikon.html' with ad='shopping-cart' %} Listeye ekle</button>
     </form>
     {% elif alisveris.durum == 'acilmiyor' %}
     <p>3 malzeme alsan bile tamamlanan bir tarif yok. Eksikleri görmek için
         <a href="{% url 'tarifler_sayfasi' %}#alisveris">Tarifler</a> sayfasına bak.</p>
     {% else %}
-    <p>✅ Şu an alışverişe gerek yok: dolabındakilerle bütün tarifler yapılabiliyor.</p>
+    <p>{% include 'dolap/parcalar/ikon.html' with ad='circle-check' %} Şu an alışverişe gerek yok: dolabındakilerle bütün tarifler yapılabiliyor.</p>
     {% endif %}
 </section>
 
@@ -84,7 +84,7 @@
 <section class="telefon-karti">
     <div class="qr">{{ telefon.svg|safe }}</div>
     <div>
-        <h2>📱 Telefonunla aç</h2>
+        <h2>{% include 'dolap/parcalar/ikon.html' with ad='smartphone' %} Telefonunla aç</h2>
         <p><a href="{{ telefon.adres }}">{{ telefon.adres }}</a></p>
         <p class="telefon-notu">Telefon aynı Wi-Fi ağında olmalı.</p>
     </div>

@@ -3,7 +3,7 @@
 {% block baslik %}Fotoğrafla Ekle · Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
-<h1>📷 Fotoğrafla Ekle</h1>
+<h1>{% include 'dolap/parcalar/ikon.html' with ad='camera' %} Fotoğrafla Ekle</h1>
 
 {% if not anahtar_var %}
 <div class="mesaj warning">

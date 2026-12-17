@@ -1,0 +1,2 @@
+{% load static %}{# Malzeme küçük resmi: fotoğraf varsa o, yoksa kategori ikonu. gorsel = moduller/gorsel.py çıktısı #}
+{% if gorsel.yol %}<img class="malzeme-resmi" src="{% static gorsel.yol %}" alt="" loading="lazy">{% else %}<span class="malzeme-resmi yedek">{% include 'dolap/parcalar/ikon.html' with ad=gorsel.ikon %}</span>{% endif %}

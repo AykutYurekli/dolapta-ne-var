@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from .forms import AlisverisEkleForm, FotografForm, OnayFormSeti, StokDuzenleForm, StokEkleForm, TarifAramaForm
 from .models import AlisverisKalemi, StokKalemi, Tarif, ad_gorunumu
-from .moduller import (alisveris, alisveris_listesi, birimler, emoji, goruntu_isleme, grafikler, istatistik, kalori,
+from .moduller import (alisveris, alisveris_listesi, birimler, emoji, goruntu_isleme, gorsel, grafikler, istatistik, kalori,
                        malzeme_listesi, ozet, porsiyon, qr, stok, tanima_api, tarif_arama, tarif_eslestirme,
                        tarif_onerisi)
 
@@ -43,7 +43,7 @@ def stok_sayfasi(request):
         satirlar.append({
             'kalem': kalem,
             'ad': ad_gorunumu(kalem.malzeme.ad),
-            'emoji': emoji.malzeme_emojisi(kalem.malzeme.ad),
+            'gorsel': gorsel.malzeme_gorseli(kalem.malzeme.ad),
             'miktar': birimler.miktar_yazisi(kalem.miktar, kalem.birim),
             'kcal': kalori.tahmini_kalori(kalem.malzeme, kalem.miktar, kalem.birim),
         })
@@ -120,7 +120,7 @@ def _eksik_yazilari(eksikler):
     yazilar = []
     for eksik in eksikler:
         yazilar.append(
-            emoji.malzeme_emojisi(eksik['ad']) + ' ' + ad_gorunumu(eksik['ad']) + ': ' + birimler.miktar_yazisi(eksik['eksik'], eksik['birim']) + ' eksik'
+            ad_gorunumu(eksik['ad']) + ': ' + birimler.miktar_yazisi(eksik['eksik'], eksik['birim']) + ' eksik'
             + ' (stokta ' + birimler.miktar_yazisi(eksik['stokta'], eksik['birim']) + ')'
         )
     return yazilar
@@ -266,7 +266,7 @@ def _tarif_detay_goster(request, tarif, kisi, dusme_eksikleri):
         ad = olcekli['malzeme'].ad
         satir = {
             'ad': ad_gorunumu(ad),
-            'emoji': emoji.malzeme_emojisi(ad),
+            'gorsel': gorsel.malzeme_gorseli(ad),
             'miktar': birimler.miktar_yazisi(olcekli['miktar'], olcekli['birim']),
             'var': ad not in eksik_adlari,
             'eksik': '',
@@ -397,7 +397,7 @@ def alisveris_sayfasi(request):
         satirlar.append({
             'kalem': kalem,
             'ad': ad_gorunumu(kalem.malzeme.ad),
-            'emoji': emoji.malzeme_emojisi(kalem.malzeme.ad),
+            'gorsel': gorsel.malzeme_gorseli(kalem.malzeme.ad),
             'miktar': birimler.miktar_yazisi(kalem.miktar, kalem.birim),
         })
     return render(request, 'dolap/alisveris_listesi.html', {

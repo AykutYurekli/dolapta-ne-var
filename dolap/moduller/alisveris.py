@@ -19,7 +19,7 @@
 #   kalır). Ama k = 3 gibi küçük bir sayıda ve "eksiği azaltanı seç" kuralıyla sonuç neredeyse hep
 #   en iyiye eşit ya da çok yakın; üstelik her adımı "bu malzeme şu tarifleri açtı" diye açıklanabilir.
 from ..models import Tarif, ad_gorunumu
-from . import birimler, emoji, stok, tarif_eslestirme
+from . import birimler, emoji, gorsel, stok, tarif_eslestirme
 
 EN_FAZLA_MALZEME = 3   # en fazla kaç malzeme önerilecek
 
@@ -173,13 +173,13 @@ def alisveris_onerisi(tarifler, stok_sozlugu, en_fazla=EN_FAZLA_MALZEME):
 
 
 def ana_sayfa_alisverisi():
-    """Ana sayfa için öneriyi hesaplar; her malzemeye emoji, görünen ad ve okunaklı miktar ekler."""
+    """Ana sayfa için öneriyi hesaplar; her malzemeye görsel, görünen ad ve okunaklı miktar ekler."""
     tarifler = Tarif.objects.order_by('ad').prefetch_related('malzemeler__malzeme')
     sonuc = alisveris_onerisi(tarifler, stok.stok_sozlugu())
 
     for alinacak in sonuc['alinacaklar']:
         ad = alinacak['malzeme'].ad
-        alinacak['emoji'] = emoji.malzeme_emojisi(ad)
+        alinacak['gorsel'] = gorsel.malzeme_gorseli(ad)
         alinacak['gorunen_ad'] = ad_gorunumu(ad)
         alinacak['miktar_yazisi'] = birimler.miktar_yazisi(alinacak['miktar'], alinacak['birim'])
 

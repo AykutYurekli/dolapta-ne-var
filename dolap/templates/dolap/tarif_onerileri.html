@@ -3,7 +3,7 @@
 {% block baslik %}Yapay zekâ önerileri · Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
-<h1>✨ Yapay zekânın önerileri</h1>
+<h1>{% include 'dolap/parcalar/ikon.html' with ad='sparkles' %} Yapay zekânın önerileri</h1>
 <div class="yz-aciklama">
     <span>Dolabındaki malzemelere göre önerildi.</span>
     <ul class="yz-malzemeler">
@@ -12,7 +12,7 @@
     </ul>
 </div>
 
-{% include 'dolap/yapay_zeka_formu.html' with dugme_yazisi='🔄 Yeniden sor' %}
+{% include 'dolap/yapay_zeka_formu.html' with dugme_yazisi='Yeniden sor' %}
 
 <div class="kartlar">
     {% for kart in kartlar %}
@@ -20,7 +20,7 @@
         <h3><span class="emoji">{{ kart.emoji }}</span> {{ kart.ad }}</h3>
         <div class="yz-aciklama">
             <span class="etiket">{{ kart.kategori_adi }}</span>
-            {% if kart.sure_dakika %}<span class="yz-suresi">⏱️ yaklaşık {{ kart.sure_dakika }} dakika</span>{% endif %}
+            {% if kart.sure_dakika %}<span class="yz-suresi">{% include 'dolap/parcalar/ikon.html' with ad='clock' %} yaklaşık {{ kart.sure_dakika }} dakika</span>{% endif %}
         </div>
 
         <h4>Malzemeler</h4>
@@ -37,7 +37,7 @@
         {% endif %}
 
         {% if kart.kayitli_tarif %}
-        <p><a class="kart-baglanti" href="{% url 'tarif_detay' kart.kayitli_tarif.pk %}">✓ Tariflerinde var · Tarife git →</a></p>
+        <p><a class="kart-baglanti" href="{% url 'tarif_detay' kart.kayitli_tarif.pk %}">{% include 'dolap/parcalar/ikon.html' with ad='check' %} Tariflerinde var · Tarife git →</a></p>
         {% else %}
         <form method="post" action="{% url 'tarif_onerisini_kaydet' kart.sira %}">
             {% csrf_token %}

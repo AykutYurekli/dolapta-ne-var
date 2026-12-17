@@ -3,23 +3,23 @@
 {% block baslik %}İstatistik - Dolapta Ne Var?{% endblock %}
 
 {% block icerik %}
-<h1>📊 İstatistik</h1>
+<h1>{% include 'dolap/parcalar/ikon.html' with ad='chart-column' %} İstatistik</h1>
 
 {% if istatistik %}
 <!-- 3 özet sayı -->
 <section class="ozet-kartlari uclu">
     <div class="ozet-karti">
-        <span class="ozet-emoji">🍳</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='chef-hat' %}</span>
         <span class="ozet-sayi">{{ istatistik.toplam_yemek }}</span>
         <span class="ozet-yazi">toplam yapılan yemek</span>
     </div>
     <div class="ozet-karti hardal">
-        <span class="ozet-emoji">🔥</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='flame' %}</span>
         <span class="ozet-sayi">{{ istatistik.gunluk_ortalama }}</span>
         <span class="ozet-yazi">günlük ortalama kcal (son 14 günde yemek yapılan günler)</span>
     </div>
     <div class="ozet-karti yesil">
-        <span class="ozet-emoji">❤️</span>
+        <span class="ozet-ikon">{% include 'dolap/parcalar/ikon.html' with ad='sparkles' %}</span>
         <span class="ozet-sayi ozet-ad">{{ istatistik.en_sevilen }}</span>
         <span class="ozet-yazi">en sevilen tarif</span>
     </div>

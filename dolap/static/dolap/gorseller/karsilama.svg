@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" fill="none">
+  <!-- Ana sayfa karşılama illüstrasyonu: domates, biber ve soğan. Kendi çizimimiz, lisans gerektirmez. -->
+  <ellipse cx="180" cy="286" rx="150" ry="10" fill="#000" opacity="0.12"/>
+  <!-- Biber (hardal) -->
+  <path d="M236 92c34-6 62 20 58 62-4 44-30 92-58 118-14 12-30 4-26-14 8-34-16-60-16-98 0-36 18-62 42-68z" fill="#e3a23b"/>
+  <path d="M236 92c-6-20 2-34 20-42" stroke="#5b7a29" stroke-width="12" stroke-linecap="round"/>
+  <path d="M250 120c14 4 24 22 22 46" stroke="#fff" stroke-opacity="0.35" stroke-width="8" stroke-linecap="round"/>
+  <!-- Soğan (krem) -->
+  <path d="M84 168c-36 20-46 66-18 96 24 24 80 24 104 0 28-30 18-76-18-96-4-24-8-40-14-52-6 12-10 28-14 52-8-4-24-4-40 0z" fill="#fbf6ee"/>
+  <path d="M118 178c-14 20-16 56-2 84M138 176c10 22 12 56 0 86" stroke="#e6d9c3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M118 116c-2-14 0-26 6-38" stroke="#5b7a29" stroke-width="9" stroke-linecap="round"/>
+  <!-- Domates (ön) -->
+  <circle cx="190" cy="212" r="68" fill="#a8341f"/>
+  <circle cx="190" cy="212" r="68" fill="url(#parlama)" stroke="#fbf6ee" stroke-width="6"/>
+  <path d="M190 148c-10-14-30-18-44-8 10 2 18 8 24 16-16-2-30 4-36 16 14-4 28-2 38 6 4-12 12-22 18-30zM190 148c10-14 30-18 44-8-10 2-18 8-24 16 16-2 30 4 36 16-14-4-28-2-38 6-4-12-12-22-18-30z" fill="#5b7a29"/>
+  <path d="M190 156c0-12 2-22 8-30" stroke="#475f1f" stroke-width="8" stroke-linecap="round"/>
+  <path d="M148 206c4-18 16-30 32-34" stroke="#fff" stroke-opacity="0.45" stroke-width="9" stroke-linecap="round"/>
+  <defs>
+    <radialGradient id="parlama" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#e2553a"/>
+      <stop offset="1" stop-color="#c8412a"/>
+    </radialGradient>
+  </defs>
+</svg>
